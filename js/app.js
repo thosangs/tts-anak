@@ -1,0 +1,1095 @@
+/* TTS Anak: tampilan dan logika permainan. */
+(function () {
+  'use strict';
+
+  var KATA = window.TTS_KATA;
+  var GEN = window.TTS_GEN;
+  var BENTUK = window.TTS_BENTUK;
+  var LEMBAR = window.TTS_LEMBAR;
+  var LEVEL = GEN.LEVEL;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, kelas, isi) {
+    var e = document.createElement(tag);
+    if (kelas) e.className = kelas;
+    if (isi !== undefined) e.textContent = isi;
+    return e;
+  }
+
+  var KAT = {};
+  KATA.KATEGORI.forEach(function (k) { KAT[k.id] = k; });
+  var TEMA = [{ id: 'campur', nama: 'Campur', gambar: '🧺' }].concat(KATA.KATEGORI);
+  var NAMA_TEMA = { campur: 'Campur' };
+  KATA.KATEGORI.forEach(function (k) { NAMA_TEMA[k.id] = k.namaPendek || k.nama; });
+
+  var GERAK_DIKURANGI = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------- Ikon kecil ---------------- */
+  var IKON = {
+    mendatar: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12 H19 M14 6.5 L19.5 12 L14 17.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    menurun: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 V19 M6.5 14 L12 19.5 L17.5 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    benar: '<svg class="tanda-benar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#3DBA6F" stroke="#2A2340" stroke-width="2"/><path d="M7 12.5 L10.5 16 L17 8.5" fill="none" stroke="#2A2340" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    centang: '<svg class="cip-tanda" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    hapus: '<svg viewBox="0 0 30 24" aria-hidden="true" focusable="false"><path d="M10 3 H27 V21 H10 L2 12 Z" fill="#FFFFFF" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M14.5 8 L22.5 16 M22.5 8 L14.5 16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>'
+  };
+  function ikonBintang(isi, ukuran) {
+    return '<svg class="' + (isi ? 'bintang-isi' : 'bintang-kosong') + '" viewBox="0 0 100 100" width="' + ukuran + '" height="' + ukuran + '" aria-hidden="true" focusable="false">' +
+      '<polygon points="50,6 62,36 94,38 69,58 78,90 50,72 22,90 31,58 6,38 38,36" fill="' + (isi ? '#FFC93C' : '#FFFFFF') + '" stroke="#2A2340" stroke-width="7" stroke-linejoin="round"/></svg>';
+  }
+
+  /* ---------------- Gambar petunjuk ---------------- */
+  function gambarHTML(g) {
+    // aria-hidden: nama emoji ("red apple") akan membocorkan jawaban ke pembaca layar;
+    // petunjuk tulisan dipakai sebagai label di tempat lain.
+    if (g.indexOf('svg:') === 0) return '<span class="gbr gbr-svg" aria-hidden="true">' + (BENTUK[g.slice(4)] || '') + '</span>';
+    var dua = Array.from(g.replace(/️/g, '')).length > 1;
+    return '<span class="gbr gbr-emoji' + (dua ? ' dua' : '') + '" aria-hidden="true">' + g + '</span>';
+  }
+  function labelKata(w) { return w.l || w.j.toLowerCase(); }
+
+  /* ---------------- Dukungan emoji baru ---------------- */
+  // Emoji Unicode 13 (kursi, jendela, cermin, ember) hanya dipakai kalau HP bisa menampilkannya.
+  var dukungan = {};
+  function emojiDidukung(e) {
+    if (dukungan[e] !== undefined) return dukungan[e];
+    var hasil = false;
+    try {
+      var c = document.createElement('canvas');
+      c.width = c.height = 28;
+      var x = c.getContext('2d', { willReadFrequently: true });
+      x.textBaseline = 'top';
+      x.font = '22px ' + getComputedStyle(document.documentElement).getPropertyValue('--emoji');
+      var gambar = function (t) { x.clearRect(0, 0, 28, 28); x.fillText(t, 2, 2); return x.getImageData(0, 0, 28, 28).data; };
+      var a = gambar(e), b = gambar('￿');
+      var beda = false, warna = false;
+      for (var i = 0; i < a.length; i += 4) {
+        if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2] || a[i + 3] !== b[i + 3]) beda = true;
+        if (a[i + 3] > 40 && (Math.abs(a[i] - a[i + 1]) > 12 || Math.abs(a[i + 1] - a[i + 2]) > 12)) warna = true;
+      }
+      hasil = beda && warna;
+    } catch (err) { hasil = false; }
+    dukungan[e] = hasil;
+    return hasil;
+  }
+
+  /* ---------------- Simpanan di perangkat ---------------- */
+  var KUNCI = 'tts-anak:v1';
+  var simpanan = { suara: true, lembar: {}, acak: [] };
+  var bisaSimpan = true;
+
+  function muat() {
+    try {
+      localStorage.setItem(KUNCI + ':uji', '1');
+      localStorage.removeItem(KUNCI + ':uji');
+      var s = JSON.parse(localStorage.getItem(KUNCI) || 'null');
+      if (s && typeof s === 'object' && s.lembar) {
+        simpanan.suara = s.suara !== false;
+        simpanan.lembar = s.lembar || {};
+        simpanan.acak = Array.isArray(s.acak) ? s.acak : [];
+      }
+    } catch (err) {
+      bisaSimpan = false;
+    }
+  }
+  function tulis() {
+    if (!bisaSimpan) return;
+    try { localStorage.setItem(KUNCI, JSON.stringify(simpanan)); }
+    catch (err) { bisaSimpan = false; catatanSimpan(); }
+  }
+  function catatanSimpan() {
+    if (!bisaSimpan) $('catatan-simpan').textContent = 'Browser ini tidak mengizinkan penyimpanan (mungkin mode penyamaran), jadi bintang dan jawaban hilang saat halaman ditutup.';
+  }
+
+  /* ---------------- Suara ---------------- */
+  var ac = null;
+  function bunyi(jenis) {
+    if (!simpanan.suara) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+    } catch (err) { return; }
+    var NADA = {
+      ketik: [[620, 0, .05, .05]],
+      benar: [[523, 0, .14, .16], [784, .1, .22, .16]],
+      salah: [[247, 0, .16, .14], [196, .12, .22, .14]],
+      bantu: [[880, 0, .08, .1], [1047, .07, .12, .1]],
+      tamat: [[523, 0, .14, .16], [659, .13, .14, .16], [784, .26, .14, .16], [1047, .39, .4, .18]]
+    }[jenis];
+    if (!NADA) return;
+    var t = ac.currentTime;
+    NADA.forEach(function (n) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = jenis === 'salah' ? 'triangle' : 'sine';
+      o.frequency.value = n[0];
+      g.gain.setValueAtTime(0.0001, t + n[1]);
+      g.gain.exponentialRampToValueAtTime(n[3], t + n[1] + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t + n[1]); o.stop(t + n[1] + n[2] + 0.05);
+    });
+  }
+
+  var suaraID = null;
+  function cariSuara() {
+    if (!('speechSynthesis' in window)) return;
+    var v = window.speechSynthesis.getVoices() || [];
+    suaraID = null;
+    for (var i = 0; i < v.length; i++) {
+      if (/^(id|in)([-_]|$)/i.test(v[i].lang)) { suaraID = v[i]; break; }
+    }
+    $('btn-dengar').hidden = !suaraID;
+  }
+  function ucap(teks, paksa) {
+    if (!suaraID || (!simpanan.suara && !paksa)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(teks);
+      u.voice = suaraID; u.lang = suaraID.lang; u.rate = 0.9; u.pitch = 1.1;
+      window.speechSynthesis.speak(u);
+    } catch (err) { /* suara tidak wajib */ }
+  }
+
+  /* ================= BERANDA ================= */
+  function bintangLembar(id) {
+    var s = simpanan.lembar[id];
+    return s && s.selesai ? (s.bintang || 1) : 0;
+  }
+  function statusLembar(id) {
+    var s = simpanan.lembar[id];
+    if (!s) return 'baru';
+    if (s.selesai) return 'tuntas';
+    return /[A-Z]/.test(s.isi || '') ? 'jalan' : 'baru';
+  }
+
+  function bangunPilihan() {
+    var wadahTema = $('pilih-tema');
+    TEMA.forEach(function (t, i) {
+      var lab = el('label', 'cip');
+      var inp = el('input');
+      inp.type = 'radio'; inp.name = 'tema'; inp.value = t.id; inp.checked = i === 0;
+      var span = el('span');
+      span.innerHTML = gambarHTML(t.gambar) + '<span></span>' + IKON.centang;
+      span.children[1].textContent = t.namaPendek || t.nama;
+      lab.appendChild(inp); lab.appendChild(span);
+      wadahTema.appendChild(lab);
+    });
+    var wadahLevel = $('pilih-level');
+    [1, 2, 3].forEach(function (n) {
+      var lab = el('label', 'cip');
+      var inp = el('input');
+      inp.type = 'radio'; inp.name = 'level'; inp.value = n; inp.checked = n === 1;
+      var span = el('span');
+      span.innerHTML = '<span></span>' + IKON.centang;
+      span.children[0].textContent = LEVEL[n].nama + ' · ' + LEVEL[n].jumlah + ' kata';
+      lab.appendChild(inp); lab.appendChild(span);
+      wadahLevel.appendChild(lab);
+    });
+    $('btn-susun').addEventListener('click', function () {
+      var tema = document.querySelector('input[name="tema"]:checked').value;
+      var level = document.querySelector('input[name="level"]:checked').value;
+      location.hash = '#/acak/' + tema + '/' + level + '/' + benihBaru();
+    });
+  }
+  function benihBaru() { return Math.floor(Math.random() * 899999999) + 100000; }
+
+  function renderBeranda() {
+    // Lanjut main: lembar pertama yang belum tuntas.
+    var berikut = null;
+    for (var i = 0; i < LEMBAR.length; i++) {
+      if (statusLembar('L' + LEMBAR[i].no) !== 'tuntas') { berikut = LEMBAR[i]; break; }
+    }
+    if (berikut) {
+      var st = statusLembar('L' + berikut.no);
+      $('lanjut-judul').textContent = st === 'jalan' ? 'Lanjutkan yang tadi' : (berikut.no === 1 ? 'Mulai dari sini' : 'Lembar berikutnya');
+      $('lanjut-sub').textContent = 'Lembar ' + berikut.no + ' · ' + NAMA_TEMA[berikut.tema] + ' · ' + LEVEL[berikut.level].nama + ', ' + berikut.kata.length + ' kata';
+      $('lanjut-gambar').innerHTML = gambarHTML(berikut.kata[0].g);
+      $('lanjut-tombol').textContent = (st === 'jalan' ? 'Lanjut Lembar ' : 'Main Lembar ') + berikut.no;
+      $('lanjut-tombol').href = '#/lembar/' + berikut.no;
+    } else {
+      $('lanjut-judul').textContent = 'Semua 40 lembar selesai';
+      $('lanjut-sub').textContent = 'Hebat! Sekarang coba TTS baru dengan tema pilihanmu.';
+      $('lanjut-gambar').innerHTML = ikonBintang(true, 54);
+      $('lanjut-tombol').textContent = 'Bikin TTS baru';
+      $('lanjut-tombol').href = '#pabrik';
+    }
+
+    // Rak lembar, dikelompokkan per tingkat.
+    var rak = $('rak');
+    rak.innerHTML = '';
+    var total = 0;
+    [1, 2, 3].forEach(function (lv) {
+      var daftar = LEMBAR.filter(function (l) { return l.level === lv; });
+      if (!daftar.length) return;
+      var grup = el('section', 'rak-grup');
+      var h = el('h3', null, LEVEL[lv].nama + ' ');
+      var kecil = el('small', null, 'Lembar ' + daftar[0].no + ' sampai ' + daftar[daftar.length - 1].no + ' · ' + LEVEL[lv].jumlah + ' kata' + (lv === 1 ? ', huruf dibantu' : ''));
+      h.appendChild(kecil);
+      grup.appendChild(h);
+      var ol = el('ol', 'rak');
+      daftar.forEach(function (l) {
+        var id = 'L' + l.no, st = statusLembar(id), b = bintangLembar(id);
+        total += b;
+        var li = el('li');
+        var a = el('a', 'ubin' + (st !== 'baru' ? ' ' + st : ''));
+        a.href = '#/lembar/' + l.no;
+        a.setAttribute('aria-label', 'Lembar ' + l.no + ', ' + NAMA_TEMA[l.tema] + ', ' +
+          (st === 'tuntas' ? b + ' bintang' : st === 'jalan' ? 'sedang dikerjakan' : 'belum dimainkan'));
+        var bintang = '';
+        for (var s = 0; s < 3; s++) bintang += ikonBintang(s < b, 16);
+        a.innerHTML = '<span class="ubin-no" aria-hidden="true"></span>' + gambarHTML(l.kata[0].g) +
+          '<span class="ubin-tema" aria-hidden="true"></span><span class="ubin-bintang" aria-hidden="true">' + bintang + '</span>';
+        a.querySelector('.ubin-no').textContent = l.no;
+        a.querySelector('.ubin-tema').textContent = NAMA_TEMA[l.tema];
+        li.appendChild(a);
+        ol.appendChild(li);
+      });
+      grup.appendChild(ol);
+      rak.appendChild(grup);
+    });
+    $('buku-bintang').textContent = total
+      ? 'Bintangmu: ' + total + ' dari ' + LEMBAR.length * 3
+      : 'Belum ada bintang. Mulai dari Lembar 1, yuk.';
+    catatanSimpan();
+  }
+
+  /* ================= MAIN ================= */
+  var M = null; // keadaan lembar yang sedang dimainkan
+
+  function bangunPapanKetik() {
+    var wadah = $('papan-ketik');
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (h) {
+      var b = el('button', 'tuts', h);
+      b.type = 'button';
+      b.dataset.h = h;
+      b.setAttribute('aria-label', 'Huruf ' + h);
+      wadah.appendChild(b);
+    });
+    var hapusBtn = el('button', 'tuts tuts-hapus');
+    hapusBtn.type = 'button';
+    hapusBtn.dataset.h = '⌫';
+    hapusBtn.setAttribute('aria-label', 'Hapus huruf');
+    hapusBtn.innerHTML = IKON.hapus;
+    wadah.appendChild(hapusBtn);
+    wadah.addEventListener('click', function (e) {
+      var b = e.target.closest('.tuts');
+      if (!b || b.disabled) return;
+      if (b.dataset.h === '⌫') hapus(); else ketik(b.dataset.h);
+    });
+  }
+
+  function tampilGalat(judul, teks, aksi) {
+    $('papan-kartu').hidden = true;
+    $('panel').hidden = true;
+    $('galat').hidden = false;
+    $('galat-judul').textContent = judul;
+    $('galat-teks').textContent = teks;
+    var wadah = $('galat-aksi');
+    wadah.innerHTML = '';
+    aksi.forEach(function (a) {
+      var t = el(a.href ? 'a' : 'button', 'tombol' + (a.utama ? ' utama' : ''), a.teks);
+      if (a.href) t.href = a.href; else { t.type = 'button'; t.addEventListener('click', a.klik); }
+      wadah.appendChild(t);
+    });
+    // Menu (cetak, kosongkan) dan hitungan kata butuh lembar yang terbuka.
+    $('kemajuan').hidden = true;
+    $('btn-menu').hidden = true;
+    M = null;
+  }
+
+  function bukaLembar(no) {
+    var l = LEMBAR.filter(function (x) { return x.no === no; })[0];
+    tampilLayar('main');
+    if (!l) {
+      $('judul-lembar').textContent = 'Lembar tidak ada';
+      $('sub-lembar').textContent = '';
+      tampilGalat('Lembar ' + (isNaN(no) ? '' : no) + ' tidak ada',
+        'Buku ini berisi Lembar 1 sampai ' + LEMBAR.length + '. Pilih salah satu dari buku lembar.',
+        [{ teks: 'Buka buku lembar', href: '#/', utama: true }]);
+      return;
+    }
+    var berikut = l.no < LEMBAR.length ? l.no + 1 : null;
+    mulaiMain(JSON.parse(JSON.stringify(l)), {
+      id: 'L' + l.no,
+      judul: 'Lembar ' + l.no,
+      sub: NAMA_TEMA[l.tema] + ' · ' + LEVEL[l.level].nama,
+      teksCetak: 'Lembar ' + l.no + ' · ' + NAMA_TEMA[l.tema] + ' · ' + LEVEL[l.level].nama,
+      lanjut: berikut ? { teks: 'Main Lembar ' + berikut, href: '#/lembar/' + berikut } : { teks: 'Bikin TTS baru', href: '#/' }
+    });
+  }
+
+  function bukaAcak(tema, level, benih) {
+    tampilLayar('main');
+    if (!NAMA_TEMA[tema] || !LEVEL[level] || !benih) {
+      $('judul-lembar').textContent = 'TTS acak';
+      $('sub-lembar').textContent = '';
+      tampilGalat('Alamat TTS ini tidak lengkap', 'Tema atau tingkatnya tidak dikenal. Susun TTS baru dari halaman utama.',
+        [{ teks: 'Ke halaman utama', href: '#/', utama: true }]);
+      return;
+    }
+    var tts = GEN.buat(KATA.BANK, tema, level, benih, {
+      bolehBaru: true,
+      boleh: function (w) { return !w.baru || emojiDidukung(w.g); }
+    });
+    var ulang = '#/acak/' + tema + '/' + level + '/' + benihBaru();
+    if (!tts || tts.kata.length < 3) {
+      $('judul-lembar').textContent = 'TTS acak';
+      $('sub-lembar').textContent = NAMA_TEMA[tema] + ' · ' + LEVEL[level].nama;
+      tampilGalat('TTS ini belum bisa disusun', 'Kata-katanya tidak mau bersilangan. Coba susun ulang, biasanya langsung berhasil.',
+        [{ teks: 'Susun ulang', href: ulang, utama: true }, { teks: 'Ke halaman utama', href: '#/' }]);
+      return;
+    }
+    mulaiMain(tts, {
+      id: 'A:' + tema + ':' + level + ':' + benih,
+      acak: true,
+      judul: 'TTS acak',
+      sub: NAMA_TEMA[tema] + ' · ' + LEVEL[level].nama,
+      teksCetak: 'TTS acak · ' + NAMA_TEMA[tema] + ' · ' + LEVEL[level].nama,
+      lanjut: { teks: 'Susun TTS baru lagi', href: ulang }
+    });
+  }
+
+  function mulaiMain(tts, info) {
+    var peta = GEN.beriNomor(tts);
+    M = {
+      tts: tts, info: info, level: tts.level,
+      sel: peta.sel, indeks: peta.indeks,
+      isi: peta.sel.map(function () { return ''; }),
+      bantu: {}, salah: {}, selesai: {}, bantuN: 0, tamat: false,
+      aktifKata: 0, aktifSel: 0, el: [], keping: [], baris: []
+    };
+    M.kataSel = tts.kata.map(function (w) {
+      var dx = w.a === 'm' ? 1 : 0, dy = 1 - dx, arr = [];
+      for (var i = 0; i < w.j.length; i++) arr.push(peta.indeks[(w.x + dx * i) + ',' + (w.y + dy * i)]);
+      return arr;
+    });
+    // Urut nomor (1, 2, 3, ...); kalau nomornya sama, mendatar dulu.
+    M.urutan = tts.kata.map(function (w, k) { return k; }).sort(function (p, q) {
+      var a = tts.kata[p], b = tts.kata[q];
+      return a.no - b.no || (a.a === b.a ? 0 : a.a === 'm' ? -1 : 1);
+    });
+
+    // Pulihkan jawaban yang tersimpan.
+    var s = simpanan.lembar[info.id];
+    if (s && typeof s.isi === 'string' && s.isi.length === M.sel.length) {
+      M.isi = s.isi.split('').map(function (c) { return c === '.' ? '' : c; });
+      (s.bantu || []).forEach(function (i) { if (M.sel[i]) M.bantu[i] = true; });
+      M.bantuN = s.bantuN || 0;
+      tts.kata.forEach(function (w, k) { if (kataBenar(k)) M.selesai[k] = true; });
+      M.tamat = !!s.selesai && jumlahSelesai() === tts.kata.length;
+    }
+
+    $('galat').hidden = true;
+    $('papan-kartu').hidden = false;
+    $('panel').hidden = false;
+    $('kemajuan').hidden = false;
+    $('btn-menu').hidden = false;
+    $('judul-lembar').textContent = info.judul;
+    $('sub-lembar').textContent = info.sub;
+    document.title = info.judul + ' · TTS Anak';
+
+    renderPapan();
+    renderDaftar();
+    var pertama = belumBerikut(-1);
+    pilihKata(pertama === null ? M.urutan[0] : pertama);
+    if (M.tamat) pesan('Lembar ini sudah selesai. Mau main lagi? Buka menu, pilih Kosongkan jawaban.', 'info', null, 5000);
+    else tutupPesan();
+    ukurPapan();
+  }
+
+  /* ----- Papan kotak ----- */
+  function renderPapan() {
+    var p = $('papan');
+    p.innerHTML = '';
+    p.style.setProperty('--kolom', M.tts.kolom);
+    p.style.setProperty('--baris', M.tts.baris);
+    M.el = M.sel.map(function (c, i) {
+      var b = el('button', 'kotak');
+      b.type = 'button';
+      b.dataset.i = i;
+      b.style.gridColumn = c.x + 1;
+      b.style.gridRow = c.y + 1;
+      b.innerHTML = (c.no ? '<span class="kotak-no" aria-hidden="true">' + c.no + '</span>' : '') + '<span class="kotak-huruf" aria-hidden="true"></span>';
+      p.appendChild(b);
+      return b;
+    });
+  }
+
+  function renderDaftar() {
+    var rel = $('rel'), daftar = $('daftar');
+    rel.innerHTML = '';
+    daftar.innerHTML = '';
+    M.keping = [];
+    M.baris = [];
+    var grup = { m: null, t: null };
+    ['m', 't'].forEach(function (a) {
+      if (!M.tts.kata.some(function (w) { return w.a === a; })) return;
+      var h = el('h2');
+      h.innerHTML = IKON[a === 'm' ? 'mendatar' : 'menurun'] + '<span></span>';
+      h.lastChild.textContent = a === 'm' ? 'Mendatar' : 'Menurun';
+      daftar.appendChild(h);
+      grup[a] = el('ol');
+      daftar.appendChild(grup[a]);
+    });
+    M.urutan.forEach(function (k) {
+      var w = M.tts.kata[k];
+      var arahNama = w.a === 'm' ? 'mendatar' : 'menurun';
+      var label = w.no + ' ' + arahNama + ', ' + w.j.length + ' huruf';
+
+      var li = el('li');
+      var b = el('button', 'keping');
+      b.type = 'button';
+      b.dataset.k = k;
+      b.innerHTML = '<span aria-hidden="true"></span>' + IKON[arahNama] + gambarHTML(w.g) + IKON.benar;
+      b.firstChild.textContent = w.no;
+      b.setAttribute('aria-label', label);
+      li.appendChild(b);
+      rel.appendChild(li);
+      M.keping[k] = b;
+
+      var li2 = el('li');
+      var r = el('button', 'baris-petunjuk');
+      r.type = 'button';
+      r.dataset.k = k;
+      r.innerHTML = '<span class="no" aria-hidden="true"></span>' + gambarHTML(w.g) + '<span class="teks"></span>' + IKON.benar;
+      r.querySelector('.no').textContent = w.no;
+      r.querySelector('.teks').textContent = w.p;
+      r.setAttribute('aria-label', label + '. ' + w.p);
+      li2.appendChild(r);
+      grup[w.a].appendChild(li2);
+      M.baris[k] = r;
+    });
+  }
+
+  function ukurPapan() {
+    if (!M) return;
+    var wadah = $('papan-wadah');
+    var gaya = getComputedStyle(wadah);
+    var lebar = wadah.clientWidth - parseFloat(gaya.paddingLeft) - parseFloat(gaya.paddingRight);
+    var tinggi = wadah.clientHeight - parseFloat(gaya.paddingTop) - parseFloat(gaya.paddingBottom);
+    var kol = M.tts.kolom, bar = M.tts.baris;
+    var celah = kol >= 9 || bar >= 9 ? 3 : 4;
+    var bingkai = 2 * (10 + 3) + 6; // padding + garis kartu + bayangan
+    var s = Math.floor(Math.min(
+      (lebar - bingkai - celah * (kol - 1)) / kol,
+      (tinggi - bingkai - celah * (bar - 1)) / bar,
+      68
+    ));
+    s = Math.max(s, 24); // lebih kecil dari ini huruf sulit dibaca; area papan bisa digeser
+    var p = $('papan');
+    p.style.setProperty('--sel', s + 'px');
+    p.style.setProperty('--celah', celah + 'px');
+  }
+
+  /* ----- Keadaan ----- */
+  function terkunci(i) {
+    if (M.bantu[i]) return true;
+    var c = M.sel[i];
+    return (c.m !== undefined && M.selesai[c.m]) || (c.t !== undefined && M.selesai[c.t]);
+  }
+  function kataPenuh(k) { return M.kataSel[k].every(function (i) { return !!M.isi[i]; }); }
+  function kataBenar(k) { return M.kataSel[k].every(function (i) { return M.isi[i] === M.sel[i].h; }); }
+  function jumlahSelesai() { return Object.keys(M.selesai).length; }
+  function belumBerikut(dari) {
+    var pos = M.urutan.indexOf(dari);
+    for (var n = 1; n <= M.urutan.length; n++) {
+      var k = M.urutan[(pos + n + M.urutan.length) % M.urutan.length];
+      if (!M.selesai[k]) return k;
+    }
+    return null;
+  }
+  // Kursor awal sebuah kata: kotak kosong pertama. Kalau yang mendahuluinya hanya
+  // kotak terkunci, mulai dari kotak pertama supaya anak bisa mengetik kata utuh.
+  function selKosongPertama(k) {
+    var sels = M.kataSel[k];
+    for (var i = 0; i < sels.length; i++) {
+      if (terkunci(sels[i])) continue;
+      if (!M.isi[sels[i]]) {
+        for (var j = 0; j < i; j++) if (!terkunci(sels[j])) return sels[i];
+        return sels[0];
+      }
+    }
+    for (i = 0; i < sels.length; i++) if (!terkunci(sels[i])) return sels[i];
+    return sels[0];
+  }
+
+  function pilihKata(k, sel) {
+    M.aktifKata = k;
+    M.aktifSel = sel !== undefined ? sel : selKosongPertama(k);
+    setStatus('', '');
+    segarkan();
+    var keping = M.keping[k];
+    if (keping && keping.offsetParent) keping.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: GERAK_DIKURANGI ? 'auto' : 'smooth' });
+    var baris = M.baris[k];
+    if (baris && baris.offsetParent) baris.scrollIntoView({ block: 'nearest', behavior: GERAK_DIKURANGI ? 'auto' : 'smooth' });
+  }
+
+  // Gelembung pesan di atas papan. Dipakai untuk "Betul", "Hampir", dan info,
+  // supaya kartu petunjuk tidak berubah tinggi dan papan tidak ikut bergeser.
+  var waktuPesan = null;
+  function pesan(teks, jenis, gambar, durasi) {
+    var s = $('sorak');
+    s.className = 'sorak ' + (jenis || 'info');
+    s.innerHTML = (gambar ? gambarHTML(gambar) : '') + '<span></span>';
+    s.lastChild.textContent = teks;
+    void s.offsetWidth;
+    s.classList.add('tampil');
+    clearTimeout(waktuPesan);
+    waktuPesan = setTimeout(tutupPesan, durasi || 1800);
+  }
+  function tutupPesan() {
+    clearTimeout(waktuPesan);
+    $('sorak').classList.remove('tampil');
+  }
+  function setStatus(teks) { if (!teks) tutupPesan(); }
+
+  function segarkan() {
+    if (!M) return;
+    var aktif = M.kataSel[M.aktifKata];
+    var diKata = {};
+    aktif.forEach(function (i) { diKata[i] = true; });
+    M.el.forEach(function (b, i) {
+      var c = M.sel[i];
+      var benar = (c.m !== undefined && M.selesai[c.m]) || (c.t !== undefined && M.selesai[c.t]);
+      b.classList.toggle('dikata', !!diKata[i]);
+      b.classList.toggle('aktif', i === M.aktifSel && !M.tamat);
+      b.classList.toggle('benar', !!benar);
+      b.classList.toggle('dibantu', !!M.bantu[i]);
+      b.classList.toggle('salah', !!M.salah[i]);
+      b.lastChild.textContent = M.isi[i] || '';
+      var arah = [];
+      if (c.m !== undefined) arah.push(M.tts.kata[c.m].no + ' mendatar');
+      if (c.t !== undefined) arah.push(M.tts.kata[c.t].no + ' menurun');
+      b.setAttribute('aria-label', 'Kotak ' + arah.join(' dan ') + ', ' + (M.isi[i] ? 'huruf ' + M.isi[i] : 'kosong') +
+        (benar ? ', benar' : '') + (i === M.aktifSel && !M.tamat ? ', dipilih' : ''));
+    });
+
+    M.keping.forEach(function (b, k) {
+      b.setAttribute('aria-current', k === M.aktifKata ? 'true' : 'false');
+      b.classList.toggle('tuntas', !!M.selesai[k]);
+    });
+    M.baris.forEach(function (b, k) {
+      b.setAttribute('aria-current', k === M.aktifKata ? 'true' : 'false');
+      b.classList.toggle('tuntas', !!M.selesai[k]);
+    });
+
+    var w = M.tts.kata[M.aktifKata];
+    var kg = $('kp-gambar');
+    kg.innerHTML = gambarHTML(w.g);
+    kg.setAttribute('aria-label', 'Gambar petunjuk: ' + w.p);
+    $('kp-label').innerHTML = (w.a === 'm' ? IKON.mendatar : IKON.menurun) + '<span></span><span class="kp-jumlah"></span>';
+    $('kp-label').children[1].textContent = w.no + ' ' + (w.a === 'm' ? 'Mendatar' : 'Menurun');
+    $('kp-label').children[2].textContent = M.selesai[M.aktifKata] ? 'sudah benar' : w.j.length + ' huruf';
+    $('kp-hint').textContent = w.p;
+
+    // Kalau papan lebih besar dari layarnya, geser supaya kotak aktif terlihat.
+    var wadah = $('papan-wadah');
+    if (wadah.scrollHeight > wadah.clientHeight + 1 || wadah.scrollWidth > wadah.clientWidth + 1) {
+      var kotak = M.el[M.aktifSel].getBoundingClientRect(), bingkai = wadah.getBoundingClientRect();
+      if (kotak.top < bingkai.top + 8 || kotak.bottom > bingkai.bottom - 8) wadah.scrollTop += kotak.top - bingkai.top - bingkai.height / 2 + kotak.height / 2;
+      if (kotak.left < bingkai.left + 8 || kotak.right > bingkai.right - 8) wadah.scrollLeft += kotak.left - bingkai.left - bingkai.width / 2 + kotak.width / 2;
+    }
+
+    var habis = M.tamat || M.selesai[M.aktifKata];
+    $('btn-bantu').disabled = !!habis;
+    $('kemajuan').textContent = jumlahSelesai() + '/' + M.tts.kata.length;
+    $('kemajuan').setAttribute('aria-label', jumlahSelesai() + ' dari ' + M.tts.kata.length + ' kata selesai');
+
+    // Tingkat Mudah: hanya huruf yang ada di kata aktif yang menyala.
+    var hurufKata = {};
+    w.j.split('').forEach(function (h) { hurufKata[h] = true; });
+    Array.prototype.forEach.call($('papan-ketik').children, function (b) {
+      var h = b.dataset.h;
+      if (h === '⌫') { b.disabled = !!M.tamat; return; }
+      b.disabled = !!M.tamat || (M.level === 1 && !hurufKata[h]);
+    });
+  }
+
+  function simpanMain() {
+    if (!M) return;
+    var lama = simpanan.lembar[M.info.id] || {};
+    var data = {
+      isi: M.isi.map(function (c) { return c || '.'; }).join(''),
+      bantu: Object.keys(M.bantu).map(Number),
+      bantuN: M.bantuN,
+      selesai: M.tamat || !!lama.selesai,
+      bintang: Math.max(lama.bintang || 0, M.tamat ? hitungBintang() : 0)
+    };
+    simpanan.lembar[M.info.id] = data;
+    if (M.info.acak) {
+      simpanan.acak = simpanan.acak.filter(function (id) { return id !== M.info.id; });
+      simpanan.acak.push(M.info.id);
+      while (simpanan.acak.length > 12) delete simpanan.lembar[simpanan.acak.shift()];
+    }
+    tulis();
+  }
+
+  function hitungBintang() {
+    if (M.bantuN === 0) return 3;
+    if (M.bantuN <= 2) return 2;
+    return 1;
+  }
+
+  /* ----- Aksi pemain ----- */
+  function kedip(i, kelas) {
+    if (GERAK_DIKURANGI) return;
+    var b = M.el[i];
+    b.classList.remove(kelas);
+    void b.offsetWidth;
+    b.classList.add(kelas);
+    setTimeout(function () { b.classList.remove(kelas); b.style.removeProperty('--tunda'); }, 1500);
+  }
+
+  function ketik(h) {
+    if (!M || M.tamat) return;
+    var sels = M.kataSel[M.aktifKata];
+    var pos = sels.indexOf(M.aktifSel);
+    if (pos < 0) pos = 0;
+    // Anak boleh mengetik seluruh kata, termasuk huruf yang sudah hijau:
+    // kalau hurufnya sama dengan kotak terkunci di kursor, kursor cukup maju.
+    if (terkunci(sels[pos]) && M.isi[sels[pos]] === h) {
+      bunyi('ketik');
+      kedip(sels[pos], 'pop');
+      if (pos + 1 < sels.length) M.aktifSel = sels[pos + 1];
+      segarkan();
+      return;
+    }
+    while (pos < sels.length && terkunci(sels[pos])) pos++;
+    if (pos >= sels.length) {
+      pos = -1;
+      for (var q = 0; q < sels.length; q++) if (!terkunci(sels[q])) { pos = q; break; }
+      if (pos < 0) return;
+    }
+    var i = sels[pos];
+    M.isi[i] = h;
+    delete M.salah[i];
+    bunyi('ketik');
+    kedip(i, 'pop');
+
+    M.aktifSel = pos + 1 < sels.length ? sels[pos + 1] : i;
+    setStatus('', '');
+    periksa(i);
+    segarkan();
+    simpanMain();
+  }
+
+  function hapus() {
+    if (!M || M.tamat) return;
+    var sels = M.kataSel[M.aktifKata];
+    var i = M.aktifSel;
+    if (!terkunci(i) && M.isi[i]) {
+      M.isi[i] = '';
+      delete M.salah[i];
+    } else {
+      var p = sels.indexOf(i) - 1;
+      while (p >= 0 && terkunci(sels[p])) p--;
+      if (p >= 0) {
+        i = sels[p];
+        M.isi[i] = '';
+        delete M.salah[i];
+        M.aktifSel = i;
+      }
+    }
+    setStatus('', '');
+    segarkan();
+    simpanMain();
+  }
+
+  function bantuHuruf() {
+    if (!M || M.tamat || M.selesai[M.aktifKata]) return;
+    var sels = M.kataSel[M.aktifKata];
+    var calon = [M.aktifSel].concat(sels);
+    var target = null;
+    for (var n = 0; n < calon.length; n++) {
+      var i = calon[n];
+      if (sels.indexOf(i) >= 0 && !terkunci(i) && M.isi[i] !== M.sel[i].h) { target = i; break; }
+    }
+    if (target === null) return;
+    M.isi[target] = M.sel[target].h;
+    M.bantu[target] = true;
+    delete M.salah[target];
+    M.bantuN++;
+    bunyi('bantu');
+    kedip(target, 'pop');
+    M.aktifSel = selKosongPertama(M.aktifKata);
+    pesan('Huruf ' + M.sel[target].h + ' sudah diisi.', 'info', null, 1400);
+    periksa(target);
+    segarkan();
+    simpanMain();
+  }
+
+  // Periksa kata yang melewati kotak i setelah kotak itu diisi.
+  function periksa(i) {
+    var c = M.sel[i];
+    var baruSelesai = [];
+    [c.m, c.t].forEach(function (k) {
+      if (k === undefined || M.selesai[k] || !kataPenuh(k)) return;
+      if (kataBenar(k)) {
+        M.selesai[k] = true;
+        baruSelesai.push(k);
+      } else if (k === M.aktifKata) {
+        tandaiSalah(k);
+      }
+    });
+    if (!baruSelesai.length) return;
+
+    baruSelesai.forEach(function (k, urut) {
+      M.kataSel[k].forEach(function (s, n) {
+        M.el[s].style.setProperty('--tunda', (urut * 0.15 + n * 0.05) + 's');
+        kedip(s, 'ombak');
+      });
+    });
+    var w = M.tts.kata[baruSelesai[0]];
+    bunyi('benar');
+    sorak(w);
+
+    if (jumlahSelesai() === M.tts.kata.length) {
+      tamat();
+    } else if (M.selesai[M.aktifKata]) {
+      var berikut = belumBerikut(M.aktifKata);
+      if (berikut !== null) {
+        M.aktifKata = berikut;
+        M.aktifSel = selKosongPertama(berikut);
+        var keping = M.keping[berikut];
+        if (keping && keping.offsetParent) keping.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: GERAK_DIKURANGI ? 'auto' : 'smooth' });
+      }
+    }
+  }
+
+  function tandaiSalah(k) {
+    M.kataSel[k].forEach(function (i) {
+      if (M.isi[i] !== M.sel[i].h) {
+        M.salah[i] = true;
+        kedip(i, 'goyang');
+      }
+    });
+    bunyi('salah');
+    pesan('Hampir! Cek huruf yang bergaris.', 'salah', null, 2600);
+  }
+
+  function sorak(w) {
+    pesan('Betul, ' + labelKata(w) + '!', 'benar', w.g, 1700);
+    ucap(labelKata(w));
+  }
+
+  function tamat() {
+    M.tamat = true;
+    var bintang = hitungBintang();
+    segarkan();
+    simpanMain();
+    setTimeout(function () {
+      bunyi('tamat');
+      tampilSelesai(bintang);
+      konfeti(); // kanvas ada di dalam dialog supaya tidak tertutup latar gelap dialog
+      ucap('Hebat!');
+    }, 650);
+  }
+
+  function tampilSelesai(bintang) {
+    var b = '';
+    for (var s = 0; s < 3; s++) b += ikonBintang(s < bintang, 58);
+    $('selesai-bintang').innerHTML = b;
+    $('selesai-bintang').setAttribute('role', 'img');
+    $('selesai-bintang').setAttribute('aria-label', bintang + ' dari 3 bintang');
+    $('selesai-judul').textContent = 'Hore, ' + M.info.judul + ' selesai!';
+    $('selesai-teks').textContent = M.bantuN === 0
+      ? 'Semua kata ketemu tanpa bantuan. Tiga bintang untukmu!'
+      : 'Kamu pakai ' + M.bantuN + ' bantuan huruf dan dapat ' + bintang + ' bintang. Coba lagi tanpa bantuan untuk tiga bintang.';
+    var ul = $('selesai-kata');
+    ul.innerHTML = '';
+    M.urutan.forEach(function (k) {
+      var w = M.tts.kata[k];
+      var li = el('li');
+      li.innerHTML = gambarHTML(w.g) + '<span></span>';
+      li.lastChild.textContent = labelKata(w);
+      ul.appendChild(li);
+    });
+    var aksi = $('selesai-aksi');
+    aksi.innerHTML = '';
+    var lanjut = el('a', 'tombol utama besar', M.info.lanjut.teks);
+    lanjut.href = M.info.lanjut.href;
+    var kembali = el('a', 'tombol besar', 'Kembali ke buku');
+    kembali.href = '#/';
+    [lanjut, kembali].forEach(function (a) {
+      a.addEventListener('click', function () { $('dlg-selesai').close(); });
+      aksi.appendChild(a);
+    });
+    bukaDialog($('dlg-selesai'));
+  }
+
+  /* ----- Konfeti (sekali, 2,5 detik) ----- */
+  function konfeti() {
+    if (GERAK_DIKURANGI) return;
+    var c = $('konfeti'), x = c.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = window.innerWidth, H = window.innerHeight;
+    c.width = W * dpr; c.height = H * dpr;
+    c.style.display = 'block';
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var warna = ['#FFC93C', '#3D9BE9', '#3DBA6F', '#FF6F59'];
+    var p = [];
+    // Hujan kertas dari atas layar, supaya judul dan bintang tetap terbaca.
+    for (var i = 0; i < 120; i++) {
+      p.push({
+        x: Math.random() * W, y: -20 - Math.random() * H * .5,
+        vx: (Math.random() - .5) * 2, vy: 3 + Math.random() * 4,
+        w: 7 + Math.random() * 7, h: 10 + Math.random() * 8,
+        r: Math.random() * 6, vr: (Math.random() - .5) * .3,
+        ayun: Math.random() * 6, c: warna[i % warna.length]
+      });
+    }
+    var mulai = performance.now();
+    (function bingkai(t) {
+      var umur = t - mulai;
+      x.clearRect(0, 0, W, H);
+      p.forEach(function (q) {
+        q.vy += .06; q.ayun += .08; q.x += q.vx + Math.sin(q.ayun) * 1.2; q.y += q.vy; q.r += q.vr;
+        x.save();
+        x.translate(q.x, q.y); x.rotate(q.r);
+        x.globalAlpha = Math.max(0, 1 - Math.max(0, umur - 1900) / 600);
+        x.fillStyle = q.c; x.strokeStyle = '#2A2340'; x.lineWidth = 1.5;
+        x.fillRect(-q.w / 2, -q.h / 2, q.w, q.h);
+        x.strokeRect(-q.w / 2, -q.h / 2, q.w, q.h);
+        x.restore();
+      });
+      if (umur < 2500) requestAnimationFrame(bingkai);
+      else { x.clearRect(0, 0, W, H); c.style.display = 'none'; }
+    })(mulai);
+  }
+
+  /* ----- Cetak ----- */
+  function siapkanCetak() {
+    var wadah = $('lembar-cetak');
+    wadah.innerHTML = '';
+    document.body.classList.add('siap-cetak');
+    var kepala = el('div', 'lc-kepala');
+    var kiri = el('div');
+    kiri.appendChild(el('h1', null, 'TTS Anak'));
+    kiri.appendChild(el('p', null, M.info.teksCetak));
+    kepala.appendChild(kiri);
+    kepala.appendChild(el('p', 'lc-nama', 'Nama: ______________________'));
+    wadah.appendChild(kepala);
+
+    var ukuran = Math.min(46, Math.floor(600 / Math.max(M.tts.kolom, M.tts.baris)));
+    var papan = el('div', 'lc-papan');
+    papan.style.gridTemplateColumns = 'repeat(' + M.tts.kolom + ', ' + ukuran + 'px)';
+    papan.style.gridTemplateRows = 'repeat(' + M.tts.baris + ', ' + ukuran + 'px)';
+    M.sel.forEach(function (c) {
+      var k = el('div', 'lc-kotak');
+      k.style.gridColumn = c.x + 1;
+      k.style.gridRow = c.y + 1;
+      if (c.no) k.appendChild(el('span', null, String(c.no)));
+      papan.appendChild(k);
+    });
+    wadah.appendChild(papan);
+
+    var petunjuk = el('div', 'lc-petunjuk');
+    ['m', 't'].forEach(function (a) {
+      var kol = el('div');
+      kol.appendChild(el('h2', null, a === 'm' ? 'Mendatar' : 'Menurun'));
+      var ol = el('ol');
+      M.urutan.forEach(function (k) {
+        var w = M.tts.kata[k];
+        if (w.a !== a) return;
+        var li = el('li');
+        li.appendChild(el('b', null, String(w.no)));
+        var g = el('span');
+        g.innerHTML = gambarHTML(w.g);
+        li.appendChild(g.firstChild);
+        li.appendChild(el('span', null, w.p + ' (' + w.j.length + ' huruf)'));
+        ol.appendChild(li);
+      });
+      kol.appendChild(ol);
+      petunjuk.appendChild(kol);
+    });
+    wadah.appendChild(petunjuk);
+
+    var kunci = M.urutan.map(function (k) {
+      var w = M.tts.kata[k];
+      return w.no + (w.a === 'm' ? ' mendatar' : ' menurun') + ': ' + w.j;
+    }).join(' · ');
+    wadah.appendChild(el('p', 'lc-kunci', 'Kunci jawaban. ' + kunci));
+  }
+
+  /* ----- Dialog ----- */
+  function bukaDialog(d) {
+    if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); }
+    else d.setAttribute('open', '');
+  }
+  function tutupDialog(d) {
+    if (typeof d.close === 'function') d.close(); else d.removeAttribute('open');
+  }
+  var aksiKonfirmasi = null;
+  function konfirmasi(judul, teks, tombol, aksi) {
+    $('konfirmasi-judul').textContent = judul;
+    $('konfirmasi-teks').textContent = teks;
+    $('konfirmasi-ya').textContent = tombol;
+    aksiKonfirmasi = aksi;
+    bukaDialog($('dlg-konfirmasi'));
+  }
+
+  function segarkanMenuSuara() {
+    var b = $('menu-suara');
+    b.setAttribute('aria-pressed', simpanan.suara ? 'true' : 'false');
+    $('menu-suara-teks').textContent = simpanan.suara ? 'Suara: nyala' : 'Suara: mati';
+  }
+
+  /* ================= Rute ================= */
+  function tampilLayar(nama) {
+    $('memuat').hidden = true;
+    $('beranda').hidden = nama !== 'beranda';
+    $('main').hidden = nama !== 'main';
+    if (nama === 'main') window.scrollTo(0, 0);
+  }
+
+  function rute() {
+    ['dlg-selesai', 'dlg-menu', 'dlg-konfirmasi'].forEach(function (id) { if ($(id).open) tutupDialog($(id)); });
+    var h = location.hash.replace(/^#\/?/, '');
+    if (h === 'pabrik') { // tautan "Bikin TTS baru" dari kartu lanjut
+      tampilLayar('beranda');
+      renderBeranda();
+      $('pabrik').scrollIntoView({ behavior: GERAK_DIKURANGI ? 'auto' : 'smooth' });
+      return;
+    }
+    var p = h.split('/');
+    if (p[0] === 'lembar') bukaLembar(parseInt(p[1], 10));
+    else if (p[0] === 'acak') bukaAcak(p[1], parseInt(p[2], 10), parseInt(p[3], 10));
+    else {
+      M = null;
+      document.title = 'TTS Anak: teka-teki silang bergambar';
+      tampilLayar('beranda');
+      renderBeranda();
+      window.scrollTo(0, 0);
+    }
+  }
+
+  /* ================= Pasang ================= */
+  function pasang() {
+    muat();
+    bangunPilihan();
+    bangunPapanKetik();
+    segarkanMenuSuara();
+
+    $('papan').addEventListener('click', function (e) {
+      var b = e.target.closest('.kotak');
+      if (!b || !M) return;
+      var i = +b.dataset.i, c = M.sel[i];
+      var arah = M.tts.kata[M.aktifKata].a;
+      var k;
+      if (i === M.aktifSel && c.m !== undefined && c.t !== undefined) k = arah === 'm' ? c.t : c.m;
+      else k = c[arah] !== undefined ? c[arah] : (c.m !== undefined ? c.m : c.t);
+      pilihKata(k, i);
+    });
+    function klikPetunjuk(e) {
+      var b = e.target.closest('[data-k]');
+      if (!b || !M) return;
+      pilihKata(+b.dataset.k);
+    }
+    $('rel').addEventListener('click', klikPetunjuk);
+    $('daftar').addEventListener('click', klikPetunjuk);
+
+    $('btn-bantu').addEventListener('click', bantuHuruf);
+    $('btn-dengar').addEventListener('click', function () {
+      if (M) ucap(M.tts.kata[M.aktifKata].p, true);
+    });
+
+    $('btn-menu').addEventListener('click', function () { bukaDialog($('dlg-menu')); });
+    $('menu-tutup').addEventListener('click', function () { tutupDialog($('dlg-menu')); });
+    $('menu-suara').addEventListener('click', function () {
+      simpanan.suara = !simpanan.suara;
+      tulis();
+      segarkanMenuSuara();
+      if (simpanan.suara) bunyi('benar');
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+    $('menu-cetak').addEventListener('click', function () {
+      tutupDialog($('dlg-menu'));
+      siapkanCetak();
+      setTimeout(function () { window.print(); }, 50);
+    });
+    $('menu-ulang').addEventListener('click', function () {
+      tutupDialog($('dlg-menu'));
+      konfirmasi('Kosongkan jawaban?', 'Semua huruf di lembar ini akan dihapus dan kamu mulai dari awal.', 'Kosongkan', function () {
+        if (!M) return;
+        delete simpanan.lembar[M.info.id];
+        tulis();
+        mulaiMain(M.tts, M.info);
+      });
+    });
+
+    $('btn-hapus-semua').addEventListener('click', function () {
+      konfirmasi('Hapus semua progres?', 'Semua bintang dan jawaban di perangkat ini akan dihapus. Ini tidak bisa dibatalkan.', 'Hapus semua', function () {
+        simpanan.lembar = {};
+        simpanan.acak = [];
+        tulis();
+        renderBeranda();
+      });
+    });
+    $('konfirmasi-ya').addEventListener('click', function () {
+      tutupDialog($('dlg-konfirmasi'));
+      if (aksiKonfirmasi) aksiKonfirmasi();
+      aksiKonfirmasi = null;
+    });
+    $('konfirmasi-batal').addEventListener('click', function () {
+      tutupDialog($('dlg-konfirmasi'));
+      aksiKonfirmasi = null;
+    });
+    // Klik di luar kotak dialog menutupnya.
+    ['dlg-menu', 'dlg-konfirmasi', 'dlg-selesai'].forEach(function (id) {
+      $(id).addEventListener('click', function (e) { if (e.target === e.currentTarget) tutupDialog(e.currentTarget); });
+    });
+
+    // Keyboard fisik.
+    document.addEventListener('keydown', function (e) {
+      if (!M || $('main').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.querySelector('dialog[open]')) return;
+      var k = e.key;
+      if (/^[a-zA-Z]$/.test(k)) {
+        var h = k.toUpperCase();
+        if (M.level === 1 && M.tts.kata[M.aktifKata].j.indexOf(h) < 0) return;
+        e.preventDefault();
+        ketik(h);
+      } else if (k === 'Backspace' || k === 'Delete') {
+        e.preventDefault();
+        hapus();
+      } else if (/^Arrow/.test(k)) {
+        var t = e.target;
+        if (t && t.closest && t.closest('.rel, .daftar, .pilihan')) return;
+        e.preventDefault();
+        geser(k);
+      }
+    });
+
+    if ('speechSynthesis' in window) {
+      cariSuara();
+      window.speechSynthesis.addEventListener ? window.speechSynthesis.addEventListener('voiceschanged', cariSuara) : (window.speechSynthesis.onvoiceschanged = cariSuara);
+    }
+    if ('ResizeObserver' in window) new ResizeObserver(ukurPapan).observe($('papan-wadah'));
+    else window.addEventListener('resize', ukurPapan);
+    // iOS baru menampilkan :active kalau ada pendengar sentuh.
+    document.addEventListener('touchstart', function () {}, { passive: true });
+    // Cetak lewat menu browser (Ctrl+P) juga menghasilkan lembar kerja.
+    window.addEventListener('beforeprint', function () {
+      if (M && !$('main').hidden) siapkanCetak();
+    });
+    window.addEventListener('afterprint', function () { document.body.classList.remove('siap-cetak'); });
+    window.addEventListener('hashchange', rute);
+    rute();
+  }
+
+  function geser(tombol) {
+    var c = M.sel[M.aktifSel];
+    var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[tombol];
+    var arah = d[0] ? 'm' : 't';
+    for (var n = 1; n <= Math.max(M.tts.kolom, M.tts.baris); n++) {
+      var i = M.indeks[(c.x + d[0] * n) + ',' + (c.y + d[1] * n)];
+      if (i === undefined) continue;
+      var tujuan = M.sel[i];
+      var k = tujuan[arah] !== undefined ? tujuan[arah] : (tujuan.m !== undefined ? tujuan.m : tujuan.t);
+      pilihKata(k, i);
+      return;
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasang);
+  else pasang();
+})();

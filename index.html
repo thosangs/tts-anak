@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TTS Anak: teka-teki silang bergambar</title>
+  <meta name="description" content="Teka-teki silang bergambar untuk anak: hewan, buah, anggota badan, barang, bentuk, dan kota. Ada 40 lembar siap main dan tombol untuk menyusun TTS baru.">
+  <meta name="theme-color" content="#8CD3F7">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='5' width='54' height='54' rx='12' fill='%23FFC93C' stroke='%232A2340' stroke-width='5'/%3E%3Ctext x='32' y='45' font-family='Arial Rounded MT Bold,Arial,sans-serif' font-weight='700' font-size='36' text-anchor='middle' fill='%232A2340'%3ET%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <!-- Latar pemandangan: hiasan saja, tidak dibaca pembaca layar -->
+  <div class="latar" aria-hidden="true">
+    <svg class="latar-matahari" viewBox="0 0 200 200">
+      <g stroke="#2A2340" stroke-width="7" stroke-linecap="round">
+        <line x1="100" y1="10" x2="100" y2="34"/><line x1="100" y1="166" x2="100" y2="190"/>
+        <line x1="10" y1="100" x2="34" y2="100"/><line x1="166" y1="100" x2="190" y2="100"/>
+        <line x1="36" y1="36" x2="53" y2="53"/><line x1="147" y1="147" x2="164" y2="164"/>
+        <line x1="36" y1="164" x2="53" y2="147"/><line x1="147" y1="53" x2="164" y2="36"/>
+      </g>
+      <circle cx="100" cy="100" r="50" fill="#FFC93C" stroke="#2A2340" stroke-width="7"/>
+    </svg>
+    <svg class="latar-awan awan-1" viewBox="0 0 160 80"><path d="M20 70 H140 A18 18 0 0 0 138 36 A26 26 0 0 0 92 22 A30 30 0 0 0 38 34 A20 20 0 0 0 20 70 Z" fill="#FFFFFF" stroke="#2A2340" stroke-width="4" stroke-linejoin="round"/></svg>
+    <svg class="latar-awan awan-2" viewBox="0 0 160 80"><path d="M20 70 H140 A18 18 0 0 0 138 36 A26 26 0 0 0 92 22 A30 30 0 0 0 38 34 A20 20 0 0 0 20 70 Z" fill="#FFFFFF" stroke="#2A2340" stroke-width="4" stroke-linejoin="round"/></svg>
+    <svg class="latar-awan awan-3" viewBox="0 0 160 80"><path d="M20 70 H140 A18 18 0 0 0 138 36 A26 26 0 0 0 92 22 A30 30 0 0 0 38 34 A20 20 0 0 0 20 70 Z" fill="#FFFFFF" stroke="#2A2340" stroke-width="4" stroke-linejoin="round"/></svg>
+    <svg class="latar-bukit" viewBox="0 0 1200 300" preserveAspectRatio="none">
+      <path d="M0 150 C 200 60, 400 60, 600 140 S 1000 220, 1200 110 L1200 300 L0 300 Z" fill="#7FD08F" stroke="#2A2340" stroke-width="4" vector-effect="non-scaling-stroke"/>
+      <path d="M0 222 C 250 140, 450 170, 700 232 S 1050 180, 1200 212 L1200 300 L0 300 Z" fill="#3DBA6F" stroke="#2A2340" stroke-width="4" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+
+  <div id="memuat" class="memuat" role="status">Menyiapkan lembar...</div>
+  <noscript><p class="memuat">TTS Anak butuh JavaScript. Nyalakan JavaScript di browser lalu muat ulang halaman ini.</p></noscript>
+
+  <!-- ============ BERANDA ============ -->
+  <div id="beranda" class="layar layar-beranda" hidden>
+    <header class="beranda-kepala">
+      <h1 class="merek" aria-label="TTS Anak">
+        <span class="merek-kata" aria-hidden="true"><span class="magnet mg-kuning">T</span><span class="magnet mg-biru">T</span><span class="magnet mg-hijau">S</span></span>
+        <span class="merek-kata" aria-hidden="true"><span class="magnet mg-koral">A</span><span class="magnet mg-kuning">N</span><span class="magnet mg-biru">A</span><span class="magnet mg-hijau">K</span></span>
+      </h1>
+      <p class="slogan">Lihat gambarnya, tebak namanya, isi kotaknya.</p>
+    </header>
+
+    <main class="beranda-isi">
+      <section class="kartu lanjut" id="lanjut" aria-labelledby="lanjut-judul">
+        <div class="lanjut-gambar" id="lanjut-gambar" aria-hidden="true"></div>
+        <div class="lanjut-teks">
+          <h2 id="lanjut-judul">Lanjut main</h2>
+          <p id="lanjut-sub"></p>
+        </div>
+        <a class="tombol utama besar" id="lanjut-tombol" href="#/lembar/1">Main Lembar 1</a>
+      </section>
+
+      <section class="kartu pabrik" id="pabrik" aria-labelledby="pabrik-judul">
+        <h2 id="pabrik-judul">Bikin TTS baru</h2>
+        <p class="kecil">Pilih tema dan tingkat. Setiap kali ditekan, kata dan susunannya berbeda.</p>
+        <fieldset class="pilihan">
+          <legend>Tema</legend>
+          <div class="pilihan-isi" id="pilih-tema"></div>
+        </fieldset>
+        <fieldset class="pilihan">
+          <legend>Tingkat</legend>
+          <div class="pilihan-isi" id="pilih-level"></div>
+        </fieldset>
+        <button type="button" class="tombol utama besar" id="btn-susun">Susun TTS baru</button>
+      </section>
+
+      <section class="buku" aria-labelledby="buku-judul">
+        <div class="buku-kepala">
+          <h2 id="buku-judul">Buku lembar</h2>
+          <p class="buku-bintang" id="buku-bintang"></p>
+        </div>
+        <div id="rak"></div>
+      </section>
+    </main>
+
+    <footer class="beranda-kaki">
+      <p id="catatan-simpan">Bintang dan jawaban tersimpan di perangkat ini saja.</p>
+      <button type="button" class="tombol-teks" id="btn-hapus-semua">Hapus semua progres</button>
+    </footer>
+  </div>
+
+  <!-- ============ MAIN ============ -->
+  <div id="main" class="layar layar-main" hidden>
+    <header class="bar">
+      <a class="tombol ikon" href="#/" id="btn-kembali" aria-label="Kembali ke buku lembar">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="bar-judul">
+        <h1 id="judul-lembar">Lembar</h1>
+        <p id="sub-lembar"></p>
+      </div>
+      <p class="bar-kemajuan" id="kemajuan" aria-live="polite"></p>
+      <button type="button" class="tombol ikon" id="btn-menu" aria-haspopup="dialog" aria-label="Menu lembar">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><circle cx="19" cy="12" r="2.4" fill="currentColor"/></svg>
+      </button>
+    </header>
+
+    <main class="meja" id="meja">
+      <div class="papan-wadah" id="papan-wadah">
+        <div class="papan-kartu" id="papan-kartu">
+          <div class="papan" id="papan" role="group" aria-label="Kotak teka-teki"></div>
+        </div>
+        <div class="sorak" id="sorak" role="status" aria-live="polite"></div>
+        <div class="kartu galat" id="galat" hidden>
+          <h2 id="galat-judul"></h2>
+          <p id="galat-teks"></p>
+          <div class="galat-aksi" id="galat-aksi"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel">
+        <div class="kp" id="kp">
+          <div class="kp-gambar" id="kp-gambar" role="img"></div>
+          <div class="kp-teks">
+            <p class="kp-label" id="kp-label"></p>
+            <p class="kp-hint" id="kp-hint"></p>
+          </div>
+          <div class="kp-aksi">
+            <button type="button" class="tombol tumpuk" id="btn-dengar" aria-label="Dengar petunjuk" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5 H8 L13 5 V19 L8 14.5 H4 Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M16.5 8.5 Q19 12 16.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+              <span>Dengar</span>
+            </button>
+            <button type="button" class="tombol tumpuk" id="btn-bantu" aria-label="Bantu satu huruf">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 A6.5 6.5 0 0 0 8 14.6 V17 H16 V14.6 A6.5 6.5 0 0 0 12 3 Z" fill="#FFC93C" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9.5 20.5 H14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+              <span>Bantu</span>
+            </button>
+          </div>
+        </div>
+
+        <ol class="rel" id="rel" aria-label="Semua gambar petunjuk"></ol>
+        <div class="daftar" id="daftar"></div>
+
+        <div class="papan-ketik" id="papan-ketik" role="group" aria-label="Papan huruf"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ DIALOG ============ -->
+  <dialog id="dlg-selesai" class="dialog dialog-selesai" aria-labelledby="selesai-judul">
+    <div class="selesai-bintang" id="selesai-bintang"></div>
+    <h2 id="selesai-judul">Hore, selesai!</h2>
+    <p id="selesai-teks"></p>
+    <h3 class="selesai-sub">Kata yang kamu temukan</h3>
+    <ul class="selesai-kata" id="selesai-kata"></ul>
+    <div class="dialog-aksi" id="selesai-aksi"></div>
+    <canvas id="konfeti" class="konfeti" aria-hidden="true"></canvas>
+  </dialog>
+
+  <dialog id="dlg-menu" class="dialog dialog-menu" aria-labelledby="menu-judul">
+    <h2 id="menu-judul">Menu lembar</h2>
+    <div class="menu-daftar">
+      <button type="button" class="tombol menu-item" id="menu-suara" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5 H8 L13 5 V19 L8 14.5 H4 Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="ikon-suara-on" d="M16.5 8.5 Q19 12 16.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="ikon-suara-off" d="M16 9 L21 15 M21 9 L16 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span id="menu-suara-teks">Suara: nyala</span>
+      </button>
+      <button type="button" class="tombol menu-item" id="menu-cetak">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 9 V3.5 H17 V9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><rect x="3" y="9" width="18" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="7" y="14" width="10" height="6.5" fill="#FFFFFF" stroke="currentColor" stroke-width="2.2"/></svg>
+        <span>Cetak lembar ini</span>
+      </button>
+      <button type="button" class="tombol menu-item" id="menu-ulang">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12 A7 7 0 1 0 8 6.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M8.5 2.5 L8 6.5 L12 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Kosongkan jawaban</span>
+      </button>
+    </div>
+    <div class="dialog-aksi">
+      <button type="button" class="tombol" id="menu-tutup">Tutup menu</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-konfirmasi" class="dialog" aria-labelledby="konfirmasi-judul">
+    <h2 id="konfirmasi-judul"></h2>
+    <p id="konfirmasi-teks"></p>
+    <div class="dialog-aksi">
+      <button type="button" class="tombol bahaya" id="konfirmasi-ya"></button>
+      <button type="button" class="tombol" id="konfirmasi-batal" autofocus>Batal</button>
+    </div>
+  </dialog>
+
+  <div id="lembar-cetak" class="lembar-cetak"></div>
+
+  <script src="js/kata.js" defer></script>
+  <script src="js/bentuk.js" defer></script>
+  <script src="js/generator.js" defer></script>
+  <script src="js/lembar.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

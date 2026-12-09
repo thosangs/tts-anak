@@ -1,0 +1,82 @@
+# TTS Anak
+
+Teka-teki silang bergambar untuk anak. Petunjuknya gambar (emoji bawaan HP dan gambar bentuk), jawabannya nama hewan, buah, anggota badan, barang, bentuk, dan kota. Dibuat untuk dimainkan di HP dan tablet, langsung di browser, tanpa instal apa-apa.
+
+## Isi
+
+- **40 lembar tetap** di Buku lembar, dalam 3 tingkat:
+  - Mudah, lembar 1 sampai 14: 5 kata, 3 sampai 6 huruf. Tombol huruf yang tidak dipakai di kata itu diredupkan.
+  - Sedang, lembar 15 sampai 28: 7 kata, 3 sampai 8 huruf.
+  - Sulit, lembar 29 sampai 40: 9 kata, 4 sampai 10 huruf.
+- **TTS acak** tanpa batas: pilih tema dan tingkat, tekan "Susun TTS baru". Setiap TTS acak punya alamat sendiri (`#/acak/<tema>/<tingkat>/<angka>`), jadi bisa dikirim ke orang lain dan isinya sama persis.
+- 195 kata di 6 tema: hewan 55, barang 60, kota 30, anggota badan 17, buah 16, bentuk 17.
+- Bintang: tanpa bantuan dapat 3 bintang, paling banyak 2 bantuan dapat 2 bintang, lebih dari itu 1 bintang.
+- Cetak: menu titik tiga, lalu "Cetak lembar ini". Hasilnya lembar kerja A4 dengan kotak kosong, gambar petunjuk, dan kunci jawaban terbalik di bawah.
+
+## Cara main
+
+1. Pilih lembar di Buku lembar, atau susun TTS acak.
+2. Lihat gambar di kartu petunjuk, tebak namanya, lalu ketik dengan papan huruf di layar (keyboard fisik juga bisa).
+3. Ketuk kotak atau gambar kecil di deretan petunjuk untuk pindah kata. Di kotak persilangan, ketuk lagi kotak yang sedang dipilih untuk ganti arah mendatar/menurun.
+4. "Bantu" mengisi satu huruf. "Dengar" membacakan petunjuk (hanya muncul kalau perangkat punya suara bahasa Indonesia).
+
+Progres tersimpan otomatis di perangkat itu saja (localStorage), tidak dikirim ke mana pun.
+
+## Menjalankan di komputer
+
+Tidak perlu build. Buka `index.html` langsung di browser, atau jalankan server kecil supaya sama seperti di GitHub Pages:
+
+```bash
+python3 -m http.server 5173
+```
+
+Lalu buka http://localhost:5173.
+
+## Menambah kata
+
+Buka `js/kata.js` dan tambah satu baris di tema yang cocok:
+
+```js
+k('KANGGURU', '🦘', 'Melompat, anaknya di kantong perut'),
+k('BURUNGHANTU', '🦉', 'Matanya besar, bangun di malam hari', 'burung hantu'),
+```
+
+Urutannya: jawaban (huruf besar, tanpa spasi atau tanda hubung), gambar (emoji, atau `'svg:<nama>'` untuk bentuk dari `js/bentuk.js`), petunjuk singkat, lalu cara tulis yang benar kalau beda dari jawabannya (opsional).
+
+Kata baru langsung ikut di TTS acak. 40 lembar tetap tidak berubah sampai lembarnya disusun ulang.
+
+## Menyusun ulang 40 lembar
+
+```bash
+node tools/buat-lembar.js
+```
+
+Perintah ini menulis ulang `js/lembar.js`. Lembar disimpan sebagai data supaya Lembar 7 hari ini tetap Lembar 7 besok walau bank kata bertambah. Jalankan hanya kalau memang ingin mengganti isi lembar: anak yang sedang mengerjakan lembar lama bisa kehilangan jawabannya di lembar itu. Skrip berhenti dengan pesan galat kalau ada lembar yang tidak bisa memuat semua katanya.
+
+## Pasang di GitHub Pages
+
+1. Buat repo baru di GitHub, lalu push isi folder ini ke cabang `main`.
+2. Di repo: Settings, Pages, Source "Deploy from a branch", pilih `main` dan folder `/ (root)`.
+3. Tunggu sebentar, situsnya ada di `https://<nama-akun>.github.io/<nama-repo>/`.
+
+Semua alamat file di proyek ini relatif, jadi tetap jalan di sub-folder GitHub Pages.
+
+## Catatan
+
+- Gambar emoji ikut gaya HP masing-masing (Apple, Google, Samsung), jadi bentuknya bisa sedikit beda antar perangkat. 4 kata yang emojinya baru (kursi, jendela, cermin, ember) hanya dipakai di TTS acak, dan hanya kalau perangkat bisa menampilkannya.
+- Favicon (kotak kuning berhuruf T) dan tulisan "TTS ANAK" di beranda masih sementara. Ganti kalau sudah ada logo.
+- Huruf Fredoka dimuat dari Google Fonts. Kalau sedang offline, browser memakai huruf bawaan dan permainan tetap jalan.
+
+## Struktur
+
+```
+index.html            halaman tunggal: beranda, layar main, dialog, lembar cetak
+css/app.css           semua gaya, termasuk tata letak HP, tablet, dan cetak
+js/kata.js            bank kata dan tema
+js/bentuk.js          gambar SVG untuk tema bentuk
+js/generator.js       penyusun TTS (acak dengan seed, bisa dipakai di Node juga)
+js/lembar.js          40 lembar tetap hasil tools/buat-lembar.js
+js/app.js             logika permainan, simpan progres, suara, cetak
+tools/buat-lembar.js  penyusun 40 lembar
+DESIGN.md             arah desain dan alasan tiap keputusan
+```
