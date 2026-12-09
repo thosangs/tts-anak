@@ -69,6 +69,8 @@ Perintah ini menulis ulang `js/lembar.js`. Lembar disimpan sebagai data supaya L
 
 Semua alamat file di proyek ini relatif, jadi tetap jalan di sub-folder GitHub Pages.
 
+Setiap kali `css/` atau `js/` diubah, naikkan angka `?v=` di `index.html` (misalnya `?v=3` jadi `?v=4`). Tanpa itu, browser yang pernah membuka situs bisa memakai CSS dan JS lama dari cache selama beberapa menit, padahal HTML-nya sudah baru.
+
 ## Catatan
 
 - Gambar emoji ikut gaya HP masing-masing (Apple, Google, Samsung), jadi bentuknya bisa sedikit beda antar perangkat. 4 kata yang emojinya baru (kursi, jendela, cermin, ember) hanya dipakai di TTS acak, dan hanya kalau perangkat bisa menampilkannya.
