@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>TTS Anak: teka-teki silang bergambar</title>
-  <meta name="description" content="Teka-teki silang bergambar untuk anak: hewan, buah, anggota badan, barang, bentuk, dan kota. Ada 40 lembar siap main dan tombol untuk menyusun TTS baru.">
+  <meta name="description" content="Teka-teki silang bergambar untuk anak, gratis dan tanpa iklan. Tebak hewan, buah, anggota badan, barang, bentuk, dan kota dari gambarnya. 40 lembar siap main di HP dan tablet, plus TTS acak.">
   <meta name="theme-color" content="#8CD3F7">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='5' width='54' height='54' rx='12' fill='%23FFC93C' stroke='%232A2340' stroke-width='5'/%3E%3Ctext x='32' y='45' font-family='Arial Rounded MT Bold,Arial,sans-serif' font-weight='700' font-size='36' text-anchor='middle' fill='%232A2340'%3ET%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,47 +36,108 @@
   <div id="memuat" class="memuat" role="status">Menyiapkan lembar...</div>
   <noscript><p class="memuat">TTS Anak butuh JavaScript. Nyalakan JavaScript di browser lalu muat ulang halaman ini.</p></noscript>
 
-  <!-- ============ BERANDA ============ -->
-  <div id="beranda" class="layar layar-beranda" hidden>
-    <header class="beranda-kepala">
-      <h1 class="merek" aria-label="TTS Anak">
+  <!-- ============ HALAMAN DEPAN ============ -->
+  <div id="beranda" class="layar layar-depan" hidden>
+    <header class="depan-kepala">
+      <p class="merek" role="img" aria-label="TTS Anak">
         <span class="merek-kata" aria-hidden="true"><span class="magnet mg-kuning">T</span><span class="magnet mg-biru">T</span><span class="magnet mg-hijau">S</span></span>
         <span class="merek-kata" aria-hidden="true"><span class="magnet mg-koral">A</span><span class="magnet mg-kuning">N</span><span class="magnet mg-biru">A</span><span class="magnet mg-hijau">K</span></span>
-      </h1>
-      <p class="slogan">Lihat gambarnya, tebak namanya, isi kotaknya.</p>
+      </p>
     </header>
 
-    <main class="beranda-isi">
-      <section class="kartu lanjut" id="lanjut" aria-labelledby="lanjut-judul">
-        <div class="lanjut-gambar" id="lanjut-gambar" aria-hidden="true"></div>
-        <div class="lanjut-teks">
-          <h2 id="lanjut-judul">Lanjut main</h2>
-          <p id="lanjut-sub"></p>
+    <main>
+      <section class="pahlawan" aria-labelledby="pahlawan-judul">
+        <div class="pahlawan-teks">
+          <h1 id="pahlawan-judul">Lihat gambarnya, tebak namanya, isi kotaknya.</h1>
+          <p class="pahlawan-sub">Teka-teki silang bergambar untuk anak. Petunjuknya gambar hewan, buah, barang, dan lainnya, jadi anak cukup mengenali bendanya lalu mengeja namanya.</p>
+          <div class="pahlawan-aksi">
+            <a class="tombol utama besar" id="cta-utama" href="#/mulai">Mulai main</a>
+            <a class="tombol besar" id="cta-kedua" href="#/mulai" hidden>Pilih lembar lain</a>
+          </div>
+          <p class="pahlawan-jaminan">Gratis, tanpa iklan, tanpa daftar akun. Langsung main di HP atau tablet.</p>
         </div>
-        <a class="tombol utama besar" id="lanjut-tombol" href="#/lembar/1">Main Lembar 1</a>
+        <div class="contoh" role="img" aria-label="Contoh lembar: gambar rusa jadi petunjuk, lalu huruf R, U, S, A diketik ke kotak dan berubah hijau karena benar.">
+          <div class="papan-kartu contoh-kartu" aria-hidden="true"><div class="papan" id="contoh-papan"></div></div>
+          <div class="contoh-petunjuk" aria-hidden="true">
+            <span class="contoh-gambar" id="contoh-gambar"></span>
+            <span class="contoh-teks"><b id="contoh-label"></b><span id="contoh-hint"></span></span>
+          </div>
+        </div>
       </section>
 
-      <section class="kartu pabrik" id="pabrik" aria-labelledby="pabrik-judul">
-        <h2 id="pabrik-judul">Bikin TTS baru</h2>
-        <p class="kecil">Pilih tema dan tingkat. Setiap kali ditekan, kata dan susunannya berbeda.</p>
-        <fieldset class="pilihan">
-          <legend>Tema</legend>
-          <div class="pilihan-isi" id="pilih-tema"></div>
-        </fieldset>
-        <fieldset class="pilihan">
-          <legend>Tingkat</legend>
-          <div class="pilihan-isi" id="pilih-level"></div>
-        </fieldset>
-        <button type="button" class="tombol utama besar" id="btn-susun">Susun TTS baru</button>
+      <section class="bagian tema-bagian" aria-labelledby="tema-judul">
+        <h2 id="tema-judul">Kata-kata dari 6 tema</h2>
+        <p class="bagian-sub" id="tema-sub">Benda yang anak temui sehari-hari, ditambah bentuk dan nama kota.</p>
+        <ul class="tema-daftar" id="tema-daftar"></ul>
       </section>
 
-      <section class="buku" aria-labelledby="buku-judul">
-        <div class="buku-kepala">
-          <h2 id="buku-judul">Buku lembar</h2>
-          <p class="buku-bintang" id="buku-bintang"></p>
-        </div>
-        <div id="rak"></div>
+      <section class="bagian tingkat-bagian" aria-labelledby="tangga-judul">
+        <h2 id="tangga-judul">Tiga tingkat, naik <span class="utuh">pelan-pelan</span></h2>
+        <p class="bagian-sub" id="tangga-sub"></p>
+        <ol class="tangga" id="tangga"></ol>
+        <p class="tangga-acak">Sudah tamat? TTS acak bisa disusun terus dengan tema pilihan. Setiap TTS acak punya link sendiri, jadi bisa dikirim ke teman dan isinya sama persis.</p>
       </section>
+
+      <section class="bagian ortu" aria-labelledby="ortu-judul">
+        <h2 id="ortu-judul">Untuk orang tua dan guru</h2>
+        <ul class="ortu-daftar">
+          <li><span class="ortu-tanda mg-kuning" aria-hidden="true"></span>Gratis, tanpa iklan, dan tanpa daftar akun. Buka link, langsung main.</li>
+          <li><span class="ortu-tanda mg-biru" aria-hidden="true"></span>Jalan di browser HP dan tablet, tidak perlu pasang aplikasi.</li>
+          <li><span class="ortu-tanda mg-hijau" aria-hidden="true"></span>Setiap lembar bisa dicetak jadi lembar kerja A4, lengkap dengan gambar petunjuk dan kunci jawaban.</li>
+          <li><span class="ortu-tanda mg-koral" aria-hidden="true"></span>Anak yang buntu bisa minta satu huruf. Selesai tanpa bantuan, dapat tiga bintang.</li>
+          <li><span class="ortu-tanda mg-kuning" aria-hidden="true"></span>Tombol Dengar membacakan petunjuk, kalau perangkat punya suara bahasa Indonesia.</li>
+          <li><span class="ortu-tanda mg-biru" aria-hidden="true"></span>Bintang dan jawaban tersimpan di perangkat ini saja, tidak dikirim ke mana pun.</li>
+        </ul>
+      </section>
+
+      <section class="penutup" aria-labelledby="penutup-judul">
+        <h2 id="penutup-judul">Lembar 1 sudah menunggu.</h2>
+        <a class="tombol utama besar" id="cta-penutup" href="#/mulai">Mulai main</a>
+      </section>
+    </main>
+
+    <footer class="depan-kaki">
+      <p>Gambar memakai emoji bawaan perangkat, jadi bentuknya bisa sedikit beda di tiap HP.</p>
+    </footer>
+  </div>
+
+  <!-- ============ PILIH TINGKAT DAN LEMBAR ============ -->
+  <div id="pilih" class="layar layar-pilih" hidden>
+    <header class="bar">
+      <a class="tombol ikon" href="#/" id="pilih-kembali" aria-label="Kembali ke halaman depan">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="bar-judul">
+        <h1 id="pilih-judul">Pilih tingkat</h1>
+        <p id="pilih-sub"></p>
+      </div>
+    </header>
+
+    <main class="pilih-isi">
+      <div id="pilih-mulai">
+        <section class="kartu lanjut" id="lanjut" aria-labelledby="lanjut-judul">
+          <div class="lanjut-gambar" id="lanjut-gambar" aria-hidden="true"></div>
+          <div class="lanjut-teks">
+            <h2 id="lanjut-judul">Lanjut main</h2>
+            <p id="lanjut-sub"></p>
+          </div>
+          <a class="tombol utama besar" id="lanjut-tombol" href="#/lembar/1">Main Lembar 1</a>
+        </section>
+        <ul class="tingkat-daftar" id="tingkat-daftar"></ul>
+      </div>
+
+      <div id="pilih-tingkat" hidden>
+        <ol class="rak" id="rak" aria-label="Daftar lembar"></ol>
+        <section class="kartu pabrik" id="pabrik" aria-labelledby="pabrik-judul">
+          <h2 id="pabrik-judul">Mau TTS baru?</h2>
+          <p class="kecil" id="pabrik-sub">Pilih tema. Setiap kali ditekan, kata dan susunannya berbeda.</p>
+          <fieldset class="pilihan">
+            <legend>Tema</legend>
+            <div class="pilihan-isi" id="pilih-tema"></div>
+          </fieldset>
+          <button type="button" class="tombol utama besar" id="btn-susun">Susun TTS baru</button>
+        </section>
+      </div>
     </main>
 
     <footer class="beranda-kaki">
@@ -88,7 +149,7 @@
   <!-- ============ MAIN ============ -->
   <div id="main" class="layar layar-main" hidden>
     <header class="bar">
-      <a class="tombol ikon" href="#/" id="btn-kembali" aria-label="Kembali ke buku lembar">
+      <a class="tombol ikon" href="#/mulai" id="btn-kembali" aria-label="Kembali ke daftar lembar">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
       <div class="bar-judul">
@@ -158,6 +219,10 @@
       <button type="button" class="tombol menu-item" id="menu-suara" aria-pressed="true">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5 H8 L13 5 V19 L8 14.5 H4 Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="ikon-suara-on" d="M16.5 8.5 Q19 12 16.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="ikon-suara-off" d="M16 9 L21 15 M21 9 L16 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         <span id="menu-suara-teks">Suara: nyala</span>
+      </button>
+      <button type="button" class="tombol menu-item" id="menu-huruf">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="19" height="12.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M6.5 10.2 H7.5 M10.5 10.2 H11.5 M14.5 10.2 H15.5 M18 10.2 H18.5 M8 14.5 H16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span id="menu-huruf-teks">Papan huruf: QWERTY</span>
       </button>
       <button type="button" class="tombol menu-item" id="menu-cetak">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 9 V3.5 H17 V9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><rect x="3" y="9" width="18" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="7" y="14" width="10" height="6.5" fill="#FFFFFF" stroke="currentColor" stroke-width="2.2"/></svg>

@@ -4,23 +4,31 @@ Teka-teki silang bergambar untuk anak. Petunjuknya gambar (emoji bawaan HP dan g
 
 ## Isi
 
-- **40 lembar tetap** di Buku lembar, dalam 3 tingkat:
+- **40 lembar tetap**, dikelompokkan dalam 3 tingkat:
   - Mudah, lembar 1 sampai 14: 5 kata, 3 sampai 6 huruf.
   - Sedang, lembar 15 sampai 28: 7 kata, 3 sampai 8 huruf.
   - Sulit, lembar 29 sampai 40: 9 kata, 4 sampai 10 huruf.
-- **TTS acak** tanpa batas: pilih tema dan tingkat, tekan "Susun TTS baru". Setiap TTS acak punya alamat sendiri (`#/acak/<tema>/<tingkat>/<angka>`), jadi bisa dikirim ke orang lain dan isinya sama persis.
+- **TTS acak** tanpa batas: di halaman tingkat, pilih tema lalu tekan "Susun TTS baru" (tingkatnya mengikuti halaman yang sedang dibuka). Setiap TTS acak punya alamat sendiri (`#/acak/<tema>/<tingkat>/<angka>`), jadi bisa dikirim ke orang lain dan isinya sama persis.
 - 195 kata di 6 tema: hewan 55, barang 60, kota 30, anggota badan 17, buah 16, bentuk 17.
 - Bintang: tanpa bantuan dapat 3 bintang, paling banyak 2 bantuan dapat 2 bintang, lebih dari itu 1 bintang.
 - Cetak: menu titik tiga, lalu "Cetak lembar ini". Hasilnya lembar kerja A4 dengan kotak kosong, gambar petunjuk, dan kunci jawaban terbalik di bawah.
 
 ## Cara main
 
-1. Pilih lembar di Buku lembar, atau susun TTS acak.
-2. Lihat gambar di kartu petunjuk, tebak namanya, lalu ketik dengan papan huruf di layar (keyboard fisik juga bisa).
+1. Di halaman depan tekan "Mulai main", pilih tingkat, lalu pilih lembar. Pemain yang sudah pernah main langsung dapat tombol "Lanjut Lembar N".
+2. Lihat gambar di kartu petunjuk, tebak namanya, lalu ketik dengan papan huruf di layar (keyboard fisik juga bisa). Papan huruf bawaannya QWERTY seperti keyboard HP; urutan A sampai Z bisa dipilih di menu titik tiga, "Papan huruf", dan pilihan itu tersimpan di perangkat.
 3. Ketuk kotak atau gambar kecil di deretan petunjuk untuk pindah kata. Di kotak persilangan, ketuk lagi kotak yang sedang dipilih untuk ganti arah mendatar/menurun.
 4. "Bantu" mengisi satu huruf. "Dengar" membacakan petunjuk (hanya muncul kalau perangkat punya suara bahasa Indonesia).
 
 Progres tersimpan otomatis di perangkat itu saja (localStorage), tidak dikirim ke mana pun.
+
+Alamat halaman (pakai `#`, jadi jalan juga dari file lokal dan sub-folder GitHub Pages):
+
+- `#/` halaman depan
+- `#/mulai` pilih tingkat, plus tombol lanjut untuk pemain yang kembali
+- `#/tingkat/1` sampai `#/tingkat/3` lembar satu tingkat dan penyusun TTS acak
+- `#/lembar/<nomor>` satu lembar tetap
+- `#/acak/<tema>/<tingkat>/<angka>` satu TTS acak
 
 ## Menjalankan di komputer
 
@@ -64,13 +72,13 @@ Semua alamat file di proyek ini relatif, jadi tetap jalan di sub-folder GitHub P
 ## Catatan
 
 - Gambar emoji ikut gaya HP masing-masing (Apple, Google, Samsung), jadi bentuknya bisa sedikit beda antar perangkat. 4 kata yang emojinya baru (kursi, jendela, cermin, ember) hanya dipakai di TTS acak, dan hanya kalau perangkat bisa menampilkannya.
-- Favicon (kotak kuning berhuruf T) dan tulisan "TTS ANAK" di beranda masih sementara. Ganti kalau sudah ada logo.
+- Favicon (kotak kuning berhuruf T) dan tulisan "TTS ANAK" di halaman depan masih sementara. Ganti kalau sudah ada logo.
 - Huruf Fredoka dimuat dari Google Fonts. Kalau sedang offline, browser memakai huruf bawaan dan permainan tetap jalan.
 
 ## Struktur
 
 ```
-index.html            halaman tunggal: beranda, layar main, dialog, lembar cetak
+index.html            halaman tunggal: halaman depan, pilih tingkat, layar main, dialog, lembar cetak
 css/app.css           semua gaya, termasuk tata letak HP, tablet, dan cetak
 js/kata.js            bank kata dan tema
 js/bentuk.js          gambar SVG untuk tema bentuk
