@@ -74,7 +74,7 @@
 
   /* ---------------- Simpanan di perangkat ---------------- */
   var KUNCI = 'tts-anak:v1';
-  var simpanan = { suara: true, huruf: 'qwerty', lembar: {}, acak: [] };
+  var simpanan = { suara: true, huruf: 'qwerty', lembar: {}, acak: [], koleksi: {}, levelDirayakan: 1 };
   var bisaSimpan = true;
 
   function muat() {
@@ -87,6 +87,16 @@
         simpanan.huruf = s.huruf === 'abc' ? 'abc' : 'qwerty';
         simpanan.lembar = s.lembar || {};
         simpanan.acak = Array.isArray(s.acak) ? s.acak : [];
+        if (s.koleksi && typeof s.koleksi === 'object') simpanan.koleksi = s.koleksi;
+        else {
+          // Simpanan lama belum punya koleksi: ambil bintang dari lembar yang sudah selesai.
+          Object.keys(simpanan.lembar).forEach(function (id) {
+            var d = simpanan.lembar[id];
+            if (d && d.selesai) simpanan.koleksi[id] = d.bintang || 1;
+          });
+        }
+        // Level yang sudah ada tidak dirayakan ulang; perayaan hanya untuk naik level berikutnya.
+        simpanan.levelDirayakan = s.levelDirayakan > 0 ? s.levelDirayakan : levelDari(totalBintang()).no;
       }
     } catch (err) {
       bisaSimpan = false;
@@ -99,6 +109,50 @@
   }
   function catatanSimpan() {
     if (!bisaSimpan) $('catatan-simpan').textContent = 'Browser ini tidak mengizinkan penyimpanan (mungkin mode penyamaran), jadi bintang dan jawaban hilang saat halaman ditutup.';
+  }
+
+  /* ---------------- Level ----------------
+     Poin level = jumlah bintang terbaik tiap lembar (tetap dan acak). Dicatat di simpanan.koleksi,
+     terpisah dari jawaban, jadi "Kosongkan jawaban" dan TTS acak lama yang terhapus tidak menurunkan level. */
+  var NAMA_LEVEL = ['Pemula', 'Penebak Cilik', 'Pengeja Berani', 'Pemburu Kata', 'Penjelajah Huruf', 'Jago Tebak',
+    'Ahli Silang', 'Juara Kata', 'Pakar Teka-teki', 'Master TTS', 'Bintang TTS', 'Legenda TTS'];
+  var AMBANG = [0, 3, 8, 15, 24, 35, 48, 63, 80, 100, 125, 150];
+  var AMBANG_LANJUT = 30; // sesudah level 12, tiap 30 bintang naik satu level lagi
+  function ambangLevel(n) {
+    return n <= AMBANG.length ? AMBANG[n - 1] : AMBANG[AMBANG.length - 1] + (n - AMBANG.length) * AMBANG_LANJUT;
+  }
+  function namaLevel(n) { return NAMA_LEVEL[Math.min(n, NAMA_LEVEL.length) - 1]; }
+  function levelDari(xp) {
+    var n = 1;
+    while (xp >= ambangLevel(n + 1)) n++;
+    var dari = ambangLevel(n), ke = ambangLevel(n + 1);
+    return { no: n, nama: namaLevel(n), punya: xp - dari, perlu: ke - dari, sisa: ke - xp };
+  }
+  function totalBintang() {
+    var t = 0;
+    for (var id in simpanan.koleksi) t += simpanan.koleksi[id] || 0;
+    return t;
+  }
+  function warnaLevel(n) { return ['mg-kuning', 'mg-biru', 'mg-hijau', 'mg-koral'][(n - 1) % 4]; }
+  // Isi satu tampilan level: lencana angka, nama, batang kemajuan, dan sisa bintang.
+  function isiLevel(bagian, xp, tanpaGerak) {
+    var lv = levelDari(xp);
+    bagian.lencana.textContent = lv.no;
+    bagian.lencana.className = 'magnet ' + warnaLevel(lv.no) + ' ' + bagian.kelas;
+    bagian.nama.textContent = 'Level ' + lv.no + ' · ' + lv.nama;
+    aturBatang(bagian.batang, lv.punya, lv.perlu, tanpaGerak);
+    bagian.batang.setAttribute('aria-valuetext', lv.punya + ' dari ' + lv.perlu + ' bintang menuju Level ' + (lv.no + 1));
+    bagian.sisa.textContent = lv.sisa + ' bintang lagi ke Level ' + (lv.no + 1);
+    return lv;
+  }
+  function aturBatang(batang, punya, perlu, tanpaGerak) {
+    var isi = batang.firstChild;
+    batang.setAttribute('aria-valuemin', '0');
+    batang.setAttribute('aria-valuemax', String(perlu));
+    batang.setAttribute('aria-valuenow', String(punya));
+    if (tanpaGerak) { isi.classList.add('diam'); void isi.offsetWidth; }
+    isi.style.width = Math.round(punya / perlu * 100) + '%';
+    if (tanpaGerak) { void isi.offsetWidth; isi.classList.remove('diam'); }
   }
 
   /* ---------------- Suara ---------------- */
@@ -114,7 +168,8 @@
       benar: [[523, 0, .14, .16], [784, .1, .22, .16]],
       salah: [[247, 0, .16, .14], [196, .12, .22, .14]],
       bantu: [[880, 0, .08, .1], [1047, .07, .12, .1]],
-      tamat: [[523, 0, .14, .16], [659, .13, .14, .16], [784, .26, .14, .16], [1047, .39, .4, .18]]
+      tamat: [[523, 0, .14, .16], [659, .13, .14, .16], [784, .26, .14, .16], [1047, .39, .4, .18]],
+      naik: [[523, 0, .12, .15], [659, .12, .12, .15], [784, .24, .12, .15], [1047, .36, .2, .17], [784, .6, .1, .13], [1047, .72, .1, .15], [1319, .84, .55, .19]]
     }[jenis];
     if (!NADA) return;
     var t = ac.currentTime;
@@ -172,7 +227,7 @@
   }
   // Sudah pernah main lembar tetap (ada huruf atau ada yang tuntas)?
   function adaProgres() {
-    return LEMBAR.some(function (l) { return statusLembar('L' + l.no) !== 'baru'; });
+    return totalBintang() > 0 || LEMBAR.some(function (l) { return statusLembar('L' + l.no) !== 'baru'; });
   }
 
   /* ================= HALAMAN DEPAN ================= */
@@ -309,6 +364,16 @@
       $('cta-penutup-teks').textContent = berikut ? 'Main sekarang' : 'Pilih tingkat';
       penutup.href = '#/mulai';
     }
+    // Pemain yang kembali melihat levelnya; pengunjung baru melihat jaminan gratis.
+    var xp = totalBintang();
+    $('pahlawan-level').hidden = !xp;
+    $('pahlawan-jaminan').hidden = !!xp;
+    if (xp) {
+      var lv = levelDari(xp);
+      $('pahlawan-level-no').textContent = lv.no;
+      $('pahlawan-level-no').className = 'magnet ' + warnaLevel(lv.no);
+      $('pahlawan-level-teks').textContent = 'Level ' + lv.no + ' · ' + lv.nama + ' · ' + xp + ' bintang';
+    }
     // Animasi contoh dimulai sedikit setelah halaman tampil, supaya mata sempat menemukan papannya.
     setTimeout(mainkanContoh, 700);
   }
@@ -379,8 +444,10 @@
       ul.appendChild(li);
     });
 
+    var xp = totalBintang();
+    isiLevel({ lencana: $('level-lencana'), nama: $('level-nama'), batang: $('level-batang'), sisa: $('level-sisa'), kelas: 'level-lencana' }, xp, true);
     $('pilih-judul').textContent = 'Pilih tingkat';
-    $('pilih-sub').textContent = total ? 'Bintangmu: ' + total + ' dari ' + LEMBAR.length * 3
+    $('pilih-sub').textContent = xp ? 'Kamu punya ' + xp + ' bintang. Pilih tingkat, lalu lembarnya.'
       : lanjut ? 'Selesaikan satu lembar untuk dapat bintang.' : 'Belum ada bintang. Mulai dari Mudah, yuk.';
     $('pilih-kembali').href = '#/';
     $('pilih-kembali').setAttribute('aria-label', 'Kembali ke halaman depan');
@@ -795,6 +862,7 @@
       bintang: Math.max(lama.bintang || 0, M.tamat ? hitungBintang() : 0)
     };
     simpanan.lembar[M.info.id] = data;
+    if (M.tamat) simpanan.koleksi[M.info.id] = Math.max(simpanan.koleksi[M.info.id] || 0, hitungBintang());
     if (M.info.acak) {
       simpanan.acak = simpanan.acak.filter(function (id) { return id !== M.info.id; });
       simpanan.acak.push(M.info.id);
@@ -952,19 +1020,60 @@
   }
 
   function tamat() {
+    var xpLama = totalBintang();
     M.tamat = true;
     var bintang = hitungBintang();
     segarkan();
     simpanMain();
+    var xpBaru = totalBintang();
     setTimeout(function () {
       bunyi('tamat');
-      tampilSelesai(bintang);
-      konfeti(); // kanvas ada di dalam dialog supaya tidak tertutup latar gelap dialog
+      tampilSelesai(bintang, xpLama, xpBaru);
+      konfeti($('konfeti')); // kanvas ada di dalam dialog supaya tidak tertutup latar gelap dialog
       ucap('Hebat!');
     }, 650);
   }
 
-  function tampilSelesai(bintang) {
+  var BAGIAN_MAJU = null;
+  // Batang level di dialog selesai: mulai dari poin lama, lalu terisi sampai poin baru.
+  // Kalau melewati batas level, batang penuh dulu, lalu perayaan naik level muncul.
+  function majukanLevel(xpLama, xpBaru) {
+    var B = BAGIAN_MAJU = BAGIAN_MAJU || {
+      lencana: $('maju-lencana'), nama: $('maju-nama'), batang: $('maju-batang'), sisa: $('maju-sisa'), kelas: 'maju-lencana'
+    };
+    var tambah = xpBaru - xpLama;
+    $('maju-tambah').textContent = tambah > 0 ? '+' + tambah + ' bintang' : 'Bintang sudah tercatat';
+    var lama = isiLevel(B, xpLama, true);
+    var baru = levelDari(xpBaru);
+    var rayakan = baru.no > simpanan.levelDirayakan;
+    if (rayakan) { simpanan.levelDirayakan = baru.no; tulis(); }
+    setTimeout(function () {
+      // Anak yang cepat menutup dialog tetap mendapat perayaannya.
+      if (!$('dlg-selesai').open) { if (rayakan) rayakanNaik(baru); return; }
+      if (baru.no > lama.no) {
+        aturBatang(B.batang, lama.perlu, lama.perlu);
+        setTimeout(function () {
+          isiLevel(B, xpBaru, true);
+          if (rayakan) rayakanNaik(baru);
+        }, GERAK_DIKURANGI ? 0 : 900);
+      } else {
+        isiLevel(B, xpBaru);
+      }
+    }, GERAK_DIKURANGI ? 300 : 900);
+  }
+
+  function rayakanNaik(lv) {
+    $('naik-lencana').textContent = lv.no;
+    $('naik-lencana').className = 'magnet naik-lencana ' + warnaLevel(lv.no);
+    $('naik-judul').textContent = 'Level ' + lv.no + ': ' + lv.nama;
+    $('naik-teks').textContent = 'Hebat! Kumpulkan ' + lv.sisa + ' bintang lagi untuk Level ' + (lv.no + 1) + '.';
+    bukaDialog($('dlg-naik'));
+    bunyi('naik');
+    konfeti($('konfeti-naik'));
+    ucap('Hore! Naik ke level ' + lv.no + ', ' + lv.nama + '!');
+  }
+
+  function tampilSelesai(bintang, xpLama, xpBaru) {
     var b = '';
     for (var s = 0; s < 3; s++) b += ikonBintang(s < bintang, 58);
     $('selesai-bintang').innerHTML = b;
@@ -994,12 +1103,13 @@
       aksi.appendChild(a);
     });
     bukaDialog($('dlg-selesai'));
+    majukanLevel(xpLama, xpBaru);
   }
 
   /* ----- Konfeti (sekali, 2,5 detik) ----- */
-  function konfeti() {
+  function konfeti(c) {
     if (GERAK_DIKURANGI) return;
-    var c = $('konfeti'), x = c.getContext('2d');
+    var x = c.getContext('2d');
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var W = window.innerWidth, H = window.innerHeight;
     c.width = W * dpr; c.height = H * dpr;
@@ -1091,6 +1201,27 @@
   }
 
   /* ----- Dialog ----- */
+  // Daftar semua level: yang sudah lewat, yang sekarang, dan yang belum.
+  function bangunDaftarLevel() {
+    var xp = totalBintang(), kini = levelDari(xp).no;
+    var ol = $('level-daftar');
+    ol.innerHTML = '';
+    for (var n = 1; n <= NAMA_LEVEL.length; n++) {
+      var keadaan = n < kini ? 'lewat' : n === kini ? 'kini' : 'nanti';
+      var li = el('li', 'level-baris ' + keadaan);
+      li.innerHTML = '<span class="magnet ' + (keadaan === 'nanti' ? '' : warnaLevel(n)) + '" aria-hidden="true">' + n + '</span>' +
+        '<span class="level-baris-teks"><b></b><span></span></span>';
+      li.querySelector('b').textContent = namaLevel(n) + (keadaan === 'kini' ? ' (sekarang)' : '');
+      li.querySelector('.level-baris-teks span').textContent = n === 1 ? 'Awal permainan' : 'Mulai ' + ambangLevel(n) + ' bintang';
+      ol.appendChild(li);
+    }
+    var akhir = el('li', 'level-baris catatan');
+    akhir.textContent = 'Sesudah Level ' + NAMA_LEVEL.length + ', setiap ' + AMBANG_LANJUT + ' bintang naik satu level lagi.';
+    ol.appendChild(akhir);
+    if (kini > NAMA_LEVEL.length) ol.lastChild.textContent += ' Sekarang kamu Level ' + kini + '.';
+    $('level-daftar-sub').textContent = 'Kamu punya ' + xp + ' bintang. Bintang terbaik dari tiap lembar yang selesai menambah poin level.';
+  }
+
   function bukaDialog(d) {
     if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); }
     else d.setAttribute('open', '');
@@ -1127,7 +1258,7 @@
   }
 
   function rute() {
-    ['dlg-selesai', 'dlg-menu', 'dlg-konfirmasi'].forEach(function (id) { if ($(id).open) tutupDialog($(id)); });
+    ['dlg-naik', 'dlg-level', 'dlg-selesai', 'dlg-menu', 'dlg-konfirmasi'].forEach(function (id) { if ($(id).open) tutupDialog($(id)); });
     var p = location.hash.replace(/^#\/?/, '').split('/');
     if (p[0] === 'lembar') bukaLembar(parseInt(p[1], 10));
     else if (p[0] === 'acak') bukaAcak(p[1], parseInt(p[2], 10), parseInt(p[3], 10));
@@ -1204,7 +1335,7 @@
     });
     $('menu-ulang').addEventListener('click', function () {
       tutupDialog($('dlg-menu'));
-      konfirmasi('Kosongkan jawaban?', 'Semua huruf di lembar ini akan dihapus dan kamu mulai dari awal.', 'Kosongkan', function () {
+      konfirmasi('Kosongkan jawaban?', 'Semua huruf di lembar ini akan dihapus dan kamu mulai dari awal. Bintang dan levelmu tetap.', 'Kosongkan', function () {
         if (!M) return;
         delete simpanan.lembar[M.info.id];
         tulis();
@@ -1213,12 +1344,24 @@
     });
 
     $('btn-hapus-semua').addEventListener('click', function () {
-      konfirmasi('Hapus semua progres?', 'Semua bintang dan jawaban di perangkat ini akan dihapus. Ini tidak bisa dibatalkan.', 'Hapus semua', function () {
+      konfirmasi('Hapus semua progres?', 'Semua bintang, level, dan jawaban di perangkat ini akan dihapus. Ini tidak bisa dibatalkan.', 'Hapus semua', function () {
         simpanan.lembar = {};
         simpanan.acak = [];
+        simpanan.koleksi = {};
+        simpanan.levelDirayakan = 1;
         tulis();
         rute();
       });
+    });
+    $('naik-tutup').addEventListener('click', function () { tutupDialog($('dlg-naik')); });
+    $('level-tutup').addEventListener('click', function () { tutupDialog($('dlg-level')); });
+    $('btn-semua-level').addEventListener('click', function () {
+      bangunDaftarLevel();
+      bukaDialog($('dlg-level'));
+      // Dialog membuka di level yang sekarang, bukan di ujung daftar tempat tombol Tutup.
+      var kini = document.querySelector('#level-daftar .kini');
+      $('dlg-level').scrollTop = 0;
+      if (kini) kini.scrollIntoView({ block: 'center' });
     });
     $('konfirmasi-ya').addEventListener('click', function () {
       tutupDialog($('dlg-konfirmasi'));

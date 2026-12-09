@@ -26,6 +26,8 @@ Brief: teka-teki silang bergambar untuk anak, warna anak-anak, latar menarik, ny
 - Kata benar bergelombang dan berubah hijau, lalu muncul gelembung "Betul!": hadiah kecil per kata.
 - Kata salah bergoyang sebentar: memberi tahu tanpa menghukum.
 - Konfeti 2,5 detik saat lembar selesai: momen paling besar, hanya sekali.
+- Naik level: sinar matahari berputar masuk sekali, lencana angka baru melompat ke tengahnya, nada naik tujuh not, konfeti. Ini momen terbesar, lebih jarang dari lembar selesai.
+- Batang level terisi pelan dari poin lama ke poin baru di dialog selesai, supaya anak melihat bintangnya masuk.
 - Semua gerak mati kalau `prefers-reduced-motion: reduce`. Tidak ada animasi yang berulang terus.
 
 ## Halaman depan
@@ -49,3 +51,19 @@ Brief: teka-teki silang bergambar untuk anak, warna anak-anak, latar menarik, ny
 | Pemain yang kembali: tombol utama jadi "Lanjut Lembar N", plus "Pilih lembar lain" | Orang yang sudah percaya tidak perlu dijual lagi; satu ketukan langsung ke lembar berikutnya. |
 | Di halaman depan pemandangan ikut tergulir, di layar lain tetap diam | Halaman depan panjang; kalau diam, judul bagian lewat di bawah garis matahari dan bukit. |
 | Koral tetap hanya untuk tombol aksi utama (Mulai, Lanjut, Susun TTS baru) | Satu warna untuk satu arti: tombol yang harus ditekan. |
+
+## Level dan bintang
+
+| Keputusan | Alasan (satu baris) |
+|---|---|
+| Poin level = jumlah bintang terbaik tiap lembar | Bintang sudah dimengerti anak; tidak perlu satuan kedua seperti XP atau koin. |
+| Catatan bintang terpisah dari jawaban (`koleksi`) | "Kosongkan jawaban" dan TTS acak lama yang dibuang tidak boleh membuat level turun; anak tidak pernah kehilangan level karena hal itu. |
+| Ambang pendek di awal (3, 8, 15), makin panjang ke atas | Lembar pertama dengan 3 bintang langsung naik ke Level 2, jadi perayaan pertama datang cepat; level atas tetap terasa sebagai capaian. |
+| 12 level bernama, lalu tiap 30 bintang naik terus | 40 lembar tetap habis di Level 10; TTS acak tanpa batas tetap memberi alasan main. |
+| Nama level kata Indonesia (Pemula, Penebak Cilik, sampai Legenda TTS) | Anak membaca namanya keras-keras; nama harus bisa dibaca dan masuk akal untuk umur SD. |
+| Lencana level memakai ubin magnet yang sama dengan logo, warnanya bergiliran kuning, biru, hijau, koral | Lencana terasa satu set dengan huruf "TTS ANAK"; koral di sini warna magnet logo, bukan tombol. |
+| Perayaan naik level di dialog sendiri, muncul setelah batang di dialog selesai penuh | Dua kabar baik (lembar selesai, naik level) tidak berebut tempat; urutannya bisa diikuti anak. |
+| Level yang sudah ada tidak dirayakan ulang (`levelDirayakan`) | Pemain lama yang membuka versi baru tidak disambut perayaan palsu untuk level yang didapat diam-diam. |
+| Level tampil di layar pilih tingkat (kartu dengan batang), di dialog selesai, dan di halaman depan untuk pemain yang kembali | Anak melihat levelnya tepat sebelum memilih lembar dan tepat setelah dapat bintang; pengunjung baru tetap melihat jaminan gratis. |
+| Daftar semua level dibuka dari kartu level | Anak bisa melihat nama level berikutnya sebagai tujuan; daftarnya langsung bergulir ke level sekarang. |
+

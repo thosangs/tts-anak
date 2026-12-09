@@ -699,6 +699,69 @@ body.di-depan .awan-3 { top: 520px; }
 
 .konfeti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; display: none; }
 
+/* =================== LEVEL ===================
+   Lencana level memakai ubin magnet yang sama dengan logo; batang kemajuan kuning seperti kotak yang dipilih. */
+.batang { height: 16px; background: var(--putih); border: 2.5px solid var(--tinta); border-radius: 10px; overflow: hidden; }
+.batang-isi { display: block; height: 100%; width: 0; background: var(--kuning); transition: width .8s ease-out; }
+.batang-isi.diam { transition: none; }
+
+.level-kartu {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 14px;
+  padding: 14px 16px 10px; box-shadow: 0 6px 0 var(--tinta);
+}
+.level-lencana { width: 58px; height: 62px; font-size: 38px; transform: rotate(-4deg); }
+.level-isi h2 { font-size: 20px; font-weight: 700; line-height: 1.2; margin-bottom: 8px; }
+.level-sisa { margin-top: 6px; font-size: 15px; font-weight: 500; color: var(--tinta-2); }
+.level-semua { grid-column: 1 / -1; justify-self: start; min-height: 44px; font-size: 16px; }
+
+.maju {
+  margin-top: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px;
+  padding: 10px 12px; text-align: left;
+  background: var(--putih); border: 2.5px solid var(--tinta); border-radius: 14px;
+}
+.maju-lencana { width: 44px; height: 48px; font-size: 28px; border-radius: 10px; box-shadow: 0 3px 0 var(--tinta); transform: rotate(-4deg); }
+.dialog .maju-baris { margin: 0 0 6px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: 16px; line-height: 1.3; }
+.maju-tambah { font-weight: 700; color: var(--hijau-tua); }
+.dialog .maju-sisa { margin-top: 4px; font-size: 14px; color: var(--tinta-2); }
+
+/* Perayaan naik level: sinar matahari berputar masuk sekali, lencana baru melompat ke tengahnya */
+.dialog-naik { text-align: center; }
+.naik-panggung { position: relative; width: 190px; height: 190px; margin: -4px auto 4px; display: grid; place-items: center; }
+.naik-sinar { position: absolute; inset: 0; width: 100%; height: 100%; animation: sinar 1.3s ease-out both; }
+@keyframes sinar { from { transform: rotate(-90deg) scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.naik-lencana {
+  position: relative; width: 92px; height: 100px; font-size: 62px;
+  border-width: 4px; border-radius: 22px; box-shadow: 0 7px 0 var(--tinta);
+  transform: rotate(-4deg); animation: lencana .75s cubic-bezier(.2, 1.6, .4, 1) .3s both;
+}
+@keyframes lencana { from { transform: scale(.2) rotate(-30deg); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
+.dialog .naik-kecil { margin: 0; font-size: 18px; font-weight: 700; color: var(--koral-tua); }
+.dialog-naik h2 { margin-top: 2px; font-size: 28px; }
+@media (max-height: 500px) {
+  .naik-panggung { width: 126px; height: 126px; margin-top: -10px; }
+  .naik-lencana { width: 62px; height: 68px; font-size: 42px; border-width: 3px; border-radius: 16px; box-shadow: 0 5px 0 var(--tinta); }
+  .dialog-naik h2 { font-size: 24px; }
+}
+
+.level-daftar { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.level-baris {
+  display: flex; align-items: center; gap: 12px; padding: 8px 10px;
+  background: var(--putih); border: 2.5px solid var(--tinta); border-radius: 14px;
+}
+.level-baris .magnet { width: 38px; height: 42px; font-size: 24px; border-radius: 10px; box-shadow: 0 3px 0 var(--tinta); flex: none; }
+.level-baris-teks { display: flex; flex-direction: column; font-size: 15px; line-height: 1.3; }
+.level-baris-teks b { font-size: 17px; }
+.level-baris.kini { background: var(--kuning-muda); border-width: 3px; }
+.level-baris.nanti { border-style: dashed; }
+.level-baris.nanti .magnet { background: var(--kertas); box-shadow: none; border-style: dashed; }
+.level-baris.lewat { background: var(--hijau-muda); }
+.level-baris.catatan { display: block; font-size: 15px; background: var(--kertas); }
+
+/* Level di halaman depan, hanya untuk pemain yang kembali */
+.pahlawan-level { margin-top: 14px; display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; font-size: 16px; font-weight: 600; background: var(--kertas); border: 2.5px solid var(--tinta); border-radius: 14px; }
+.pahlawan-level .magnet { width: 32px; height: 35px; font-size: 21px; border-radius: 8px; box-shadow: 0 2px 0 var(--tinta); }
+@media (orientation: landscape) and (max-height: 500px) { .pahlawan-level { grid-area: jaminan; align-self: start; justify-self: center; } }
+
 /* =================== GERAK DIKURANGI =================== */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

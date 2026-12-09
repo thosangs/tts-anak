@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="css/app.css?v=3">
+  <link rel="stylesheet" href="css/app.css?v=4">
 </head>
 <body>
   <!-- Latar pemandangan: hiasan saja, tidak dibaca pembaca layar -->
@@ -64,7 +64,8 @@
           <a class="tombol utama tombol-main" id="cta-utama" href="#/mulai"><span class="tombol-main-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 4.5 L19.5 12 L7 19.5 Z" fill="#2A2340" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/></svg></span><span id="cta-utama-teks">Main sekarang</span></a>
           <a class="tombol besar" id="cta-kedua" href="#/mulai" hidden>Pilih lembar lain</a>
         </div>
-        <p class="pahlawan-jaminan">Gratis, tanpa iklan, tanpa daftar akun.</p>
+        <p class="pahlawan-jaminan" id="pahlawan-jaminan">Gratis, tanpa iklan, tanpa daftar akun.</p>
+        <p class="pahlawan-level" id="pahlawan-level" hidden><span class="magnet" id="pahlawan-level-no" aria-hidden="true"></span><span id="pahlawan-level-teks"></span></p>
       </section>
 
       <section class="bagian tema-bagian" aria-labelledby="tema-judul">
@@ -85,7 +86,7 @@
         <ul class="ortu-daftar">
           <li><span class="ortu-tanda mg-kuning" aria-hidden="true"></span>Main di browser, tidak perlu pasang aplikasi.</li>
           <li><span class="ortu-tanda mg-biru" aria-hidden="true"></span>Bisa dicetak jadi lembar kerja A4, plus kunci jawaban.</li>
-          <li><span class="ortu-tanda mg-hijau" aria-hidden="true"></span>Buntu? Minta satu huruf. Tanpa bantuan dapat 3 bintang.</li>
+          <li><span class="ortu-tanda mg-hijau" aria-hidden="true"></span>Buntu? Minta satu huruf. Bintang yang terkumpul menaikkan level anak.</li>
           <li><span class="ortu-tanda mg-koral" aria-hidden="true"></span>Tombol Dengar membacakan petunjuk, kalau HP punya suara bahasa Indonesia.</li>
           <li><span class="ortu-tanda mg-kuning" aria-hidden="true"></span>Progres tersimpan di HP ini saja, tidak dikirim ke mana pun.</li>
         </ul>
@@ -116,6 +117,15 @@
 
     <main class="pilih-isi">
       <div id="pilih-mulai">
+        <section class="kartu level-kartu" id="level-kartu" aria-labelledby="level-nama">
+          <span class="magnet level-lencana" id="level-lencana" aria-hidden="true">1</span>
+          <div class="level-isi">
+            <h2 id="level-nama">Level 1 · Pemula</h2>
+            <div class="batang" id="level-batang" role="progressbar" aria-labelledby="level-nama"><span class="batang-isi" id="level-batang-isi"></span></div>
+            <p class="level-sisa" id="level-sisa"></p>
+          </div>
+          <button type="button" class="tombol-teks level-semua" id="btn-semua-level">Lihat semua level</button>
+        </section>
         <section class="kartu lanjut" id="lanjut" aria-labelledby="lanjut-judul">
           <div class="lanjut-gambar" id="lanjut-gambar" aria-hidden="true"></div>
           <div class="lanjut-teks">
@@ -142,7 +152,7 @@
     </main>
 
     <footer class="beranda-kaki">
-      <p id="catatan-simpan">Bintang dan jawaban tersimpan di perangkat ini saja.</p>
+      <p id="catatan-simpan">Bintang, level, dan jawaban tersimpan di perangkat ini saja.</p>
       <button type="button" class="tombol-teks" id="btn-hapus-semua">Hapus semua progres</button>
     </footer>
   </div>
@@ -208,10 +218,41 @@
     <div class="selesai-bintang" id="selesai-bintang"></div>
     <h2 id="selesai-judul">Hore, selesai!</h2>
     <p id="selesai-teks"></p>
+    <div class="maju">
+      <span class="magnet maju-lencana" id="maju-lencana" aria-hidden="true">1</span>
+      <div class="maju-isi">
+        <p class="maju-baris"><b id="maju-nama">Level 1 · Pemula</b><span class="maju-tambah" id="maju-tambah"></span></p>
+        <div class="batang" id="maju-batang" role="progressbar" aria-labelledby="maju-nama"><span class="batang-isi" id="maju-batang-isi"></span></div>
+        <p class="maju-sisa" id="maju-sisa"></p>
+      </div>
+    </div>
     <h3 class="selesai-sub">Kata yang kamu temukan</h3>
     <ul class="selesai-kata" id="selesai-kata"></ul>
     <div class="dialog-aksi" id="selesai-aksi"></div>
     <canvas id="konfeti" class="konfeti" aria-hidden="true"></canvas>
+  </dialog>
+
+  <dialog id="dlg-naik" class="dialog dialog-naik" aria-labelledby="naik-judul">
+    <div class="naik-panggung" aria-hidden="true">
+      <svg class="naik-sinar" viewBox="0 0 200 200" focusable="false"><g fill="#FFC93C" stroke="#2A2340" stroke-width="3" stroke-linejoin="round"><polygon points="100,6 113,62 87,62" transform="rotate(0 100 100)"/><polygon points="100,6 113,62 87,62" transform="rotate(30 100 100)"/><polygon points="100,6 113,62 87,62" transform="rotate(60 100 100)"/><polygon points="100,6 113,62 87,62" transform="rotate(90 100 100)"/><polygon points="100,6 113,62 87,62" transform="rotate(120 100 100)"/><polygon points="100,6 113,62 87,62" transform="rotate(150 100 100)"/><polygon points="100,6 113,62 87,62" transform="rotate(180 100 100)"/><polygon points="100,6 113,62 87,62" transform="rotate(210 100 100)"/><polygon points="100,6 113,62 87,62" transform="rotate(240 100 100)"/><polygon points="100,6 113,62 87,62" transform="rotate(270 100 100)"/><polygon points="100,6 113,62 87,62" transform="rotate(300 100 100)"/><polygon points="100,6 113,62 87,62" transform="rotate(330 100 100)"/></g><circle cx="100" cy="100" r="60" fill="#FFF1C2" stroke="#2A2340" stroke-width="3"/></svg>
+      <span class="magnet naik-lencana" id="naik-lencana">2</span>
+    </div>
+    <p class="naik-kecil">Naik level!</p>
+    <h2 id="naik-judul">Level 2</h2>
+    <p id="naik-teks"></p>
+    <div class="dialog-aksi">
+      <button type="button" class="tombol utama besar" id="naik-tutup" autofocus>Asyik!</button>
+    </div>
+    <canvas id="konfeti-naik" class="konfeti" aria-hidden="true"></canvas>
+  </dialog>
+
+  <dialog id="dlg-level" class="dialog dialog-level" aria-labelledby="level-daftar-judul">
+    <h2 id="level-daftar-judul">Semua level</h2>
+    <p id="level-daftar-sub">Setiap bintang dari lembar yang selesai menambah poin level. Bintang terbaik tiap lembar yang dihitung.</p>
+    <ol class="level-daftar" id="level-daftar"></ol>
+    <div class="dialog-aksi">
+      <button type="button" class="tombol" id="level-tutup">Tutup</button>
+    </div>
   </dialog>
 
   <dialog id="dlg-menu" class="dialog dialog-menu" aria-labelledby="menu-judul">
@@ -250,10 +291,10 @@
 
   <div id="lembar-cetak" class="lembar-cetak"></div>
 
-  <script src="js/kata.js?v=3" defer></script>
-  <script src="js/bentuk.js?v=3" defer></script>
-  <script src="js/generator.js?v=3" defer></script>
-  <script src="js/lembar.js?v=3" defer></script>
-  <script src="js/app.js?v=3" defer></script>
+  <script src="js/kata.js?v=4" defer></script>
+  <script src="js/bentuk.js?v=4" defer></script>
+  <script src="js/generator.js?v=4" defer></script>
+  <script src="js/lembar.js?v=4" defer></script>
+  <script src="js/app.js?v=4" defer></script>
 </body>
 </html>

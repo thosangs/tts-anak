@@ -11,21 +11,25 @@ Teka-teki silang bergambar untuk anak. Petunjuknya gambar (emoji bawaan HP dan g
 - **TTS acak** tanpa batas: di halaman tingkat, pilih tema lalu tekan "Susun TTS baru" (tingkatnya mengikuti halaman yang sedang dibuka). Setiap TTS acak punya alamat sendiri (`#/acak/<tema>/<tingkat>/<angka>`), jadi bisa dikirim ke orang lain dan isinya sama persis.
 - 195 kata di 6 tema: hewan 55, barang 60, kota 30, anggota badan 17, buah 16, bentuk 17.
 - Bintang: tanpa bantuan dapat 3 bintang, paling banyak 2 bantuan dapat 2 bintang, lebih dari itu 1 bintang.
+- Level pemain: semua bintang dijumlah jadi poin level, dari lembar tetap maupun TTS acak. Yang dihitung bintang terbaik tiap lembar, jadi mengulang lembar yang sama tidak menambah poin, tapi memperbaiki bintangnya menambah. Setiap naik level ada perayaan: lencana baru dan namanya, nada, konfeti (tidak muncul kalau perangkat meminta gerak dikurangi), dan ucapan "Naik ke level N" kalau perangkat punya suara bahasa Indonesia.
+  - 12 level bernama, dari Pemula (0 bintang) sampai Legenda TTS (150 bintang). Ambangnya 0, 3, 8, 15, 24, 35, 48, 63, 80, 100, 125, 150. Sesudah Level 12, tiap 30 bintang naik satu level lagi.
+  - 40 lembar tetap memberi paling banyak 120 bintang (Level 10, Master TTS). Level berikutnya didapat dari TTS acak.
+  - "Kosongkan jawaban" dan TTS acak lama yang terhapus dari simpanan tidak menurunkan level. Hanya "Hapus semua progres" yang mengembalikan ke Level 1.
 - Cetak: menu titik tiga, lalu "Cetak lembar ini". Hasilnya lembar kerja A4 dengan kotak kosong, gambar petunjuk, dan kunci jawaban terbalik di bawah.
 
 ## Cara main
 
-1. Di halaman depan tekan "Mulai main", pilih tingkat, lalu pilih lembar. Pemain yang sudah pernah main langsung dapat tombol "Lanjut Lembar N".
+1. Di halaman depan tekan "Main sekarang", pilih tingkat, lalu pilih lembar. Pemain yang sudah pernah main langsung dapat tombol "Lanjut Lembar N".
 2. Lihat gambar di kartu petunjuk, tebak namanya, lalu ketik dengan papan huruf di layar (keyboard fisik juga bisa). Papan huruf bawaannya QWERTY seperti keyboard HP; urutan A sampai Z bisa dipilih di menu titik tiga, "Papan huruf", dan pilihan itu tersimpan di perangkat.
 3. Ketuk kotak atau gambar kecil di deretan petunjuk untuk pindah kata. Di kotak persilangan, ketuk lagi kotak yang sedang dipilih untuk ganti arah mendatar/menurun.
 4. "Bantu" mengisi satu huruf. "Dengar" membacakan petunjuk (hanya muncul kalau perangkat punya suara bahasa Indonesia).
 
-Progres tersimpan otomatis di perangkat itu saja (localStorage), tidak dikirim ke mana pun.
+Progres (jawaban, bintang, level) tersimpan otomatis di perangkat itu saja (localStorage, kunci `tts-anak:v1`), tidak dikirim ke mana pun.
 
 Alamat halaman (pakai `#`, jadi jalan juga dari file lokal dan sub-folder GitHub Pages):
 
 - `#/` halaman depan
-- `#/mulai` pilih tingkat, plus tombol lanjut untuk pemain yang kembali
+- `#/mulai` level pemain, pilih tingkat, plus tombol lanjut untuk pemain yang kembali
 - `#/tingkat/1` sampai `#/tingkat/3` lembar satu tingkat dan penyusun TTS acak
 - `#/lembar/<nomor>` satu lembar tetap
 - `#/acak/<tema>/<tingkat>/<angka>` satu TTS acak
@@ -69,7 +73,7 @@ Perintah ini menulis ulang `js/lembar.js`. Lembar disimpan sebagai data supaya L
 
 Semua alamat file di proyek ini relatif, jadi tetap jalan di sub-folder GitHub Pages.
 
-Setiap kali `css/` atau `js/` diubah, naikkan angka `?v=` di `index.html` (misalnya `?v=3` jadi `?v=4`). Tanpa itu, browser yang pernah membuka situs bisa memakai CSS dan JS lama dari cache selama beberapa menit, padahal HTML-nya sudah baru.
+Setiap kali `css/` atau `js/` diubah, naikkan angka `?v=` di `index.html` (misalnya `?v=4` jadi `?v=5`). Tanpa itu, browser yang pernah membuka situs bisa memakai CSS dan JS lama dari cache selama beberapa menit, padahal HTML-nya sudah baru.
 
 ## Catatan
 
