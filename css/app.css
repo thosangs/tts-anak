@@ -62,6 +62,8 @@ body.di-depan { position: relative; }
 body.di-depan .latar { position: absolute; }
 body.di-depan .awan-3 { top: 520px; }
 @media (min-width: 560px) { body.di-depan .awan-1 { top: 700px; left: -20px; } }
+/* HP: matahari halaman depan lebih kecil supaya tidak menabrak judul yang rata tengah */
+@media (max-width: 559px) { body.di-depan .latar-matahari { width: 110px; height: 110px; top: -40px; right: -40px; } }
 
 .memuat { position: relative; z-index: 1; padding: 40px 20px; text-align: center; font-size: 20px; font-weight: 600; }
 
@@ -124,37 +126,64 @@ body.di-depan .awan-3 { top: 520px; }
 .mg-koral { background: var(--koral); }
 
 /* ---------- Halaman depan ----------
-   Urutan: janji + tombol main + contoh lembar sungguhan, isi tema, tangga tingkat, catatan untuk orang tua, ajakan penutup.
-   Teks di atas langit selalu warna tinta (kontras tinggi); bagian yang padat diberi kertas. */
+   Layar pertama rata tengah dan bergambar: judul yang menyebut barangnya, contoh lembar asli, satu tombol main besar.
+   Sesudahnya: tema, tangga tingkat, catatan untuk orang tua, ajakan penutup. Teks di atas langit selalu warna tinta. */
 .layar-depan { max-width: 1120px; margin: 0 auto; padding: 0 16px calc(40px + env(safe-area-inset-bottom)); }
-.depan-kepala { padding: max(16px, env(safe-area-inset-top)) 2px 6px; }
-.depan-kepala .merek { gap: 6px 12px; }
+.depan-kepala { padding: max(18px, env(safe-area-inset-top)) 0 0; display: flex; justify-content: center; }
+.depan-kepala .merek { gap: 6px 12px; justify-content: center; }
 .depan-kepala .merek-kata { gap: 4px; }
-.depan-kepala .magnet { width: 36px; height: 40px; font-size: 25px; border-radius: 10px; box-shadow: 0 3px 0 var(--tinta); }
+.depan-kepala .magnet { width: 38px; height: 42px; font-size: 27px; border-radius: 10px; box-shadow: 0 3px 0 var(--tinta); }
 
-.pahlawan { display: grid; gap: 30px; padding: 14px 0 6px; align-items: center; }
-.pahlawan h1 { font-size: clamp(34px, 9.4vw, 62px); font-weight: 700; line-height: 1.04; max-width: 13ch; }
-.pahlawan-sub { margin-top: 14px; font-size: clamp(17px, 2.3vw, 21px); line-height: 1.45; max-width: 36ch; }
-.pahlawan-aksi { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; }
-.pahlawan-aksi .tombol, .penutup .tombol { min-height: 60px; font-size: 22px; padding: 12px 30px; }
-.pahlawan-jaminan { margin-top: 14px; font-size: 16px; font-weight: 500; line-height: 1.4; max-width: 36ch; }
+.pahlawan { display: grid; justify-items: center; text-align: center; padding: 14px 0 4px; }
+.pahlawan h1 { font-size: clamp(30px, 8.2vw, 58px); font-weight: 700; line-height: 1.08; max-width: 17ch; text-wrap: balance; }
+/* Stabilo kuning hanya di kata pembedanya: petunjuknya gambar */
+.stabilo {
+  padding: 0 .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: linear-gradient(transparent 56%, var(--kuning) 56%, var(--kuning) 94%, transparent 94%);
+}
+.pahlawan-sub { margin-top: 10px; font-size: clamp(18px, 2.4vw, 22px); font-weight: 500; line-height: 1.35; text-wrap: balance; }
 
-/* Contoh lembar: papan Lembar 1 dengan kartu petunjuk "ditempel" di sudutnya seperti magnet */
-.contoh { justify-self: center; display: grid; padding-bottom: 6px; }
+/* Contoh lembar: papan Lembar 1 dengan kartu petunjuk "ditempel" di sudutnya seperti magnet.
+   Ukuran kotak ikut tinggi layar, supaya tombol main tetap terlihat tanpa menggulir. */
+.contoh { position: relative; display: grid; justify-items: start; width: fit-content; margin-top: 20px; }
 .contoh-kartu { margin: 0; transform: rotate(-1.5deg); }
-.contoh .papan { --sel: 32px; }
+.contoh .papan { --sel: clamp(27px, calc((100vh - 450px) / 7.5), 36px); }
 .contoh-petunjuk {
-  position: relative; justify-self: start; margin: -18px 0 0 18px;
+  position: relative; margin: -20px 0 0 -6px; text-align: left;
   display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px;
   background: var(--putih); border: var(--garis) solid var(--tinta); border-radius: 16px;
   box-shadow: 0 4px 0 var(--tinta); transform: rotate(2deg);
 }
+.contoh-petunjuk-2 { display: none; }
 .contoh-gambar {
   width: 54px; height: 54px; flex: none; display: flex; align-items: center; justify-content: center;
   background: var(--kuning-muda); border: 2.5px solid var(--tinta); border-radius: 12px; font-size: 36px;
 }
+.contoh-petunjuk-2 .contoh-gambar { background: var(--biru-muda); }
 .contoh-teks { display: flex; flex-direction: column; font-size: 16px; line-height: 1.3; }
 .contoh-teks b { font-weight: 700; }
+
+/* Tombol main: satu-satunya benda besar berwarna koral di layar pertama */
+.pahlawan-aksi { margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.tombol-main {
+  min-height: 72px; min-width: min(100%, 290px); padding: 10px 30px 10px 12px; gap: 14px;
+  font-size: 26px; font-weight: 700; border-radius: var(--r-kartu); box-shadow: 0 6px 0 var(--tinta);
+}
+.tombol-main:active { transform: translateY(6px); box-shadow: 0 0 0 var(--tinta); }
+.tombol-main .tombol-main-ikon {
+  width: 46px; height: 46px; flex: none; display: flex; align-items: center; justify-content: center;
+  background: var(--putih); border: var(--garis) solid var(--tinta); border-radius: 50%;
+}
+.tombol-main .tombol-main-ikon svg { width: 20px; height: 20px; margin-left: 3px; }
+/* Sekali saja, tepat setelah contoh selesai diketik: "sekarang giliranmu" */
+.tombol-main.ajak { animation: ajak .7s ease-out 1; }
+@keyframes ajak {
+  0% { transform: none; }
+  35% { transform: scale(1.08) rotate(-2deg); }
+  65% { transform: scale(.97) rotate(1deg); }
+  100% { transform: none; }
+}
+.pahlawan-jaminan { margin-top: 14px; font-size: 16px; font-weight: 600; line-height: 1.4; }
 
 .bagian { margin-top: 48px; }
 .bagian h2 { font-size: clamp(27px, 5.4vw, 42px); font-weight: 700; line-height: 1.1; text-wrap: balance; }
@@ -208,14 +237,13 @@ body.di-depan .awan-3 { top: 520px; }
   border: 2.5px solid var(--tinta); border-radius: 5px; box-shadow: 0 2px 0 var(--tinta); transform: rotate(-6deg);
 }
 
-.penutup { margin-top: 60px; display: grid; justify-items: center; gap: 18px; text-align: center; }
+.penutup { margin-top: 60px; display: grid; justify-items: center; gap: 20px; text-align: center; }
 .penutup h2 { font-size: clamp(28px, 6vw, 46px); font-weight: 700; line-height: 1.1; max-width: 18ch; }
 /* Jarak atas catatan kaki setinggi bukit, jadi ajakan penutup selalu berdiri di atas garis bukit */
 .depan-kaki { margin-top: max(90px, calc(30vh - 50px)); display: flex; justify-content: center; }
 .depan-kaki p { max-width: 60ch; padding: 6px 10px; font-size: 15px; text-align: center; background: var(--kertas); border: 2px solid var(--tinta); border-radius: 10px; }
 
 @media (min-width: 560px) {
-  .contoh .papan { --sel: 40px; }
   .tangga { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
   .anak-tangga, .anak-tangga-1, .anak-tangga-2 { width: auto; grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 2px; }
   .anak-tangga .magnet { grid-row: auto; margin-bottom: 10px; }
@@ -225,21 +253,37 @@ body.di-depan .awan-3 { top: 520px; }
 }
 @media (min-width: 720px) {
   .layar-depan { padding-left: 28px; padding-right: 28px; }
-  .contoh .papan { --sel: 48px; }
+  .depan-kepala .magnet { width: 46px; height: 50px; font-size: 32px; }
+  .pahlawan { padding-top: 22px; }
+  .contoh { margin-top: 28px; }
+  .contoh .papan { --sel: clamp(34px, calc((100vh - 480px) / 7), 52px); }
+  .contoh-petunjuk-1 { margin-left: -44px; }
+  .pahlawan-aksi { margin-top: 26px; }
   .ortu-daftar { grid-template-columns: 1fr 1fr; column-gap: 30px; }
   .bagian { margin-top: 72px; }
   .tema-bagian, .ortu { padding: 30px 28px; }
 }
-@media (min-width: 880px) {
-  .pahlawan { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; padding-top: 30px; min-height: min(620px, calc(100dvh - 80px)); }
+/* Layar lebar: judul cukup dua baris, dan kartu petunjuk kedua ditempel di sisi kanan papan
+   (baris 3 dan 4 kolom kanan kosong di Lembar 1, jadi tidak menutup kotak) */
+@media (min-width: 900px) {
+  .pahlawan h1 { max-width: 22ch; }
+  .contoh-petunjuk-2 { display: flex; position: absolute; top: 108px; right: -175px; margin: 0; transform: rotate(3deg); }
 }
 
 /* HP miring: layar pendek, jadi judul dibuat dua baris supaya tombol main tetap terlihat tanpa menggulir */
 @media (orientation: landscape) and (max-height: 500px) {
-  .pahlawan { padding-top: 4px; gap: 24px; }
-  .pahlawan h1 { font-size: 36px; max-width: 24ch; }
-  .pahlawan-sub { margin-top: 10px; font-size: 17px; max-width: 54ch; }
-  .pahlawan-aksi { margin-top: 16px; }
+  .pahlawan {
+    grid-template-columns: minmax(0, 1fr) auto; column-gap: 28px; padding-top: 8px;
+    grid-template-areas: "judul contoh" "sub contoh" "aksi contoh" "jaminan contoh";
+  }
+  .pahlawan h1 { grid-area: judul; align-self: end; font-size: 32px; }
+  .pahlawan-sub { grid-area: sub; font-size: 17px; }
+  .contoh { grid-area: contoh; align-self: center; margin-top: 0; }
+  .contoh .papan { --sel: 28px; }
+  .contoh-petunjuk-1 { margin-left: -6px; }
+  .contoh-petunjuk-2 { display: none; }
+  .pahlawan-aksi { grid-area: aksi; margin-top: 16px; }
+  .pahlawan-jaminan { grid-area: jaminan; align-self: start; }
 }
 
 /* ---------- Pilih tingkat dan lembar ---------- */
@@ -601,6 +645,7 @@ body.di-depan .awan-3 { top: 520px; }
 @media (hover: hover) {
   .tombol:hover { background: var(--kuning-muda); }
   .tombol.utama:hover { background: var(--koral-hover); }
+  .tombol-main:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--tinta); }
   .tombol.bahaya:hover { background: #FFCFC6; }
   .tombol-teks:hover { color: var(--koral-tua); }
   .cip > span:hover { background: var(--kuning-muda); }

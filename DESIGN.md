@@ -35,8 +35,12 @@ Brief: teka-teki silang bergambar untuk anak, warna anak-anak, latar menarik, ny
 | Keputusan | Alasan (satu baris) |
 |---|---|
 | Alur: halaman depan, pilih tingkat, lalu lembar tingkat itu | Pemilik minta buku 40 lembar tidak langsung tampil; memilih tingkat dulu membuat layar pertama berisi satu keputusan saja. |
-| Layar pertama: janji, tombol Mulai main, dan contoh Lembar 1 asli | Permainannya gratis, jadi yang paling meyakinkan adalah melihat cara mainnya; contohnya lembar sungguhan, bukan gambar tiruan. |
-| Satu kata di contoh terketik sendiri sekali (R, U, S, A) lalu hijau | Menjelaskan aturan main tanpa teks; hanya sekali, dan langsung tampil selesai kalau gerak dikurangi. |
+| Layar pertama rata tengah: logo, judul, contoh Lembar 1 asli, satu tombol main | Versi rata kiri isinya tulisan semua dan papannya baru terlihat setelah menggulir; sekarang gambar yang bicara, teksnya tinggal dua baris. |
+| Judul menyebut barangnya: "Teka-teki silang bergambar untuk anak" | Pengunjung harus tahu ini apa dalam satu kalimat; stabilo kuning hanya di "bergambar", pembedanya. |
+| Ukuran kotak contoh ikut tinggi layar | Tombol main selalu terlihat tanpa menggulir, dari HP 360×640 sampai desktop. |
+| Tombol main besar (72px) dengan ikon putar, satu-satunya benda koral besar di layar pertama | Tombol kecil tadi tidak terlihat seperti ajakan; ikon putar dikenali anak sebagai "mulai". |
+| Kartu petunjuk kedua di sisi papan, hanya di layar lebar | Layar lebar punya ruang kosong di samping papan; kartu kedua memperjelas bahwa tiap kata punya gambar sendiri. |
+| Satu kata di contoh terketik sendiri sekali (R, U, S, A) lalu hijau, lalu tombol main memantul sekali | Menjelaskan aturan main tanpa teks, lalu menunjuk langkah berikutnya; hanya sekali, dan mati kalau gerak dikurangi. |
 | Tidak ada testimoni, logo, atau jumlah pemain | Belum ada datanya; yang ditulis hanya fakta isi permainan. |
 | Angka (jumlah kata, tema, lembar, huruf per tingkat) dihitung dari data | Kalau bank kata bertambah, teks halaman depan ikut benar tanpa diubah tangan. |
 | Tema: enam ubin sama besar | Keenam tema setara; contoh kata di tiap ubin menjawab "isinya apa saja". |

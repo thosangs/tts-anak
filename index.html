@@ -47,22 +47,24 @@
 
     <main>
       <section class="pahlawan" aria-labelledby="pahlawan-judul">
-        <div class="pahlawan-teks">
-          <h1 id="pahlawan-judul">Lihat gambarnya, tebak namanya, isi kotaknya.</h1>
-          <p class="pahlawan-sub">Teka-teki silang bergambar untuk anak. Petunjuknya gambar hewan, buah, barang, dan lainnya, jadi anak cukup mengenali bendanya lalu mengeja namanya.</p>
-          <div class="pahlawan-aksi">
-            <a class="tombol utama besar" id="cta-utama" href="#/mulai">Mulai main</a>
-            <a class="tombol besar" id="cta-kedua" href="#/mulai" hidden>Pilih lembar lain</a>
-          </div>
-          <p class="pahlawan-jaminan">Gratis, tanpa iklan, tanpa daftar akun. Langsung main di HP atau tablet.</p>
-        </div>
-        <div class="contoh" role="img" aria-label="Contoh lembar: gambar rusa jadi petunjuk, lalu huruf R, U, S, A diketik ke kotak dan berubah hijau karena benar.">
+        <h1 id="pahlawan-judul">Teka-teki silang <span class="stabilo">bergambar</span> untuk anak</h1>
+        <p class="pahlawan-sub">Lihat gambarnya, tebak namanya, ketik hurufnya.</p>
+        <div class="contoh" role="img" aria-label="Contoh lembar: gambar petunjuk, lalu hurufnya diketik ke kotak dan berubah hijau karena benar.">
           <div class="papan-kartu contoh-kartu" aria-hidden="true"><div class="papan" id="contoh-papan"></div></div>
-          <div class="contoh-petunjuk" aria-hidden="true">
+          <div class="contoh-petunjuk contoh-petunjuk-1" aria-hidden="true">
             <span class="contoh-gambar" id="contoh-gambar"></span>
             <span class="contoh-teks"><b id="contoh-label"></b><span id="contoh-hint"></span></span>
           </div>
+          <div class="contoh-petunjuk contoh-petunjuk-2" aria-hidden="true">
+            <span class="contoh-gambar" id="contoh-gambar-2"></span>
+            <span class="contoh-teks"><b id="contoh-label-2"></b><span id="contoh-hint-2"></span></span>
+          </div>
         </div>
+        <div class="pahlawan-aksi">
+          <a class="tombol utama tombol-main" id="cta-utama" href="#/mulai"><span class="tombol-main-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 4.5 L19.5 12 L7 19.5 Z" fill="#2A2340" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/></svg></span><span id="cta-utama-teks">Main sekarang</span></a>
+          <a class="tombol besar" id="cta-kedua" href="#/mulai" hidden>Pilih lembar lain</a>
+        </div>
+        <p class="pahlawan-jaminan">Gratis, tanpa iklan, tanpa daftar akun.</p>
       </section>
 
       <section class="bagian tema-bagian" aria-labelledby="tema-judul">
@@ -75,24 +77,23 @@
         <h2 id="tangga-judul">Tiga tingkat, naik <span class="utuh">pelan-pelan</span></h2>
         <p class="bagian-sub" id="tangga-sub"></p>
         <ol class="tangga" id="tangga"></ol>
-        <p class="tangga-acak">Sudah tamat? TTS acak bisa disusun terus dengan tema pilihan. Setiap TTS acak punya link sendiri, jadi bisa dikirim ke teman dan isinya sama persis.</p>
+        <p class="tangga-acak">Sudah tamat? Susun TTS acak sesukanya. Link-nya bisa dikirim ke teman, isinya sama persis.</p>
       </section>
 
       <section class="bagian ortu" aria-labelledby="ortu-judul">
         <h2 id="ortu-judul">Untuk orang tua dan guru</h2>
         <ul class="ortu-daftar">
-          <li><span class="ortu-tanda mg-kuning" aria-hidden="true"></span>Gratis, tanpa iklan, dan tanpa daftar akun. Buka link, langsung main.</li>
-          <li><span class="ortu-tanda mg-biru" aria-hidden="true"></span>Jalan di browser HP dan tablet, tidak perlu pasang aplikasi.</li>
-          <li><span class="ortu-tanda mg-hijau" aria-hidden="true"></span>Setiap lembar bisa dicetak jadi lembar kerja A4, lengkap dengan gambar petunjuk dan kunci jawaban.</li>
-          <li><span class="ortu-tanda mg-koral" aria-hidden="true"></span>Anak yang buntu bisa minta satu huruf. Selesai tanpa bantuan, dapat tiga bintang.</li>
-          <li><span class="ortu-tanda mg-kuning" aria-hidden="true"></span>Tombol Dengar membacakan petunjuk, kalau perangkat punya suara bahasa Indonesia.</li>
-          <li><span class="ortu-tanda mg-biru" aria-hidden="true"></span>Bintang dan jawaban tersimpan di perangkat ini saja, tidak dikirim ke mana pun.</li>
+          <li><span class="ortu-tanda mg-kuning" aria-hidden="true"></span>Main di browser, tidak perlu pasang aplikasi.</li>
+          <li><span class="ortu-tanda mg-biru" aria-hidden="true"></span>Bisa dicetak jadi lembar kerja A4, plus kunci jawaban.</li>
+          <li><span class="ortu-tanda mg-hijau" aria-hidden="true"></span>Buntu? Minta satu huruf. Tanpa bantuan dapat 3 bintang.</li>
+          <li><span class="ortu-tanda mg-koral" aria-hidden="true"></span>Tombol Dengar membacakan petunjuk, kalau HP punya suara bahasa Indonesia.</li>
+          <li><span class="ortu-tanda mg-kuning" aria-hidden="true"></span>Progres tersimpan di HP ini saja, tidak dikirim ke mana pun.</li>
         </ul>
       </section>
 
       <section class="penutup" aria-labelledby="penutup-judul">
         <h2 id="penutup-judul">Lembar 1 sudah menunggu.</h2>
-        <a class="tombol utama besar" id="cta-penutup" href="#/mulai">Mulai main</a>
+        <a class="tombol utama tombol-main" id="cta-penutup" href="#/mulai"><span class="tombol-main-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 4.5 L19.5 12 L7 19.5 Z" fill="#2A2340" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/></svg></span><span id="cta-penutup-teks">Main sekarang</span></a>
       </section>
     </main>
 

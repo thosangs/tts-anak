@@ -239,6 +239,10 @@
     $('contoh-gambar').innerHTML = gambarHTML(w.g);
     $('contoh-label').textContent = w.no + (w.a === 'm' ? ' Mendatar' : ' Menurun');
     $('contoh-hint').textContent = w.p;
+    var w2 = l.kata[urut[1]];
+    $('contoh-gambar-2').innerHTML = gambarHTML(w2.g);
+    $('contoh-label-2').textContent = w2.no + (w2.a === 'm' ? ' Mendatar' : ' Menurun');
+    $('contoh-hint-2').textContent = w2.p;
     var huruf = w.j.split('').join(', ');
     document.querySelector('.contoh').setAttribute('aria-label', 'Contoh lembar: gambar ' + labelKata(w) +
       ' jadi petunjuk, lalu huruf ' + huruf + ' diketik ke kotak dan berubah hijau karena benar.');
@@ -275,6 +279,13 @@
           d.style.setProperty('--tunda', (k * 0.06) + 's');
           d.classList.add('ombak');
         });
+        // Contoh selesai: tombol main memantul sekali, tanda "sekarang giliranmu".
+        setTimeout(function () {
+          var t = $('cta-utama');
+          if ($('beranda').hidden) return;
+          t.addEventListener('animationend', function () { t.classList.remove('ajak'); }, { once: true });
+          t.classList.add('ajak');
+        }, 600);
       }
     }, 420);
   }
@@ -284,18 +295,18 @@
     var utama = $('cta-utama'), penutup = $('cta-penutup');
     if (adaProgres() && berikut) {
       var teks = (statusLembar('L' + berikut.no) === 'jalan' ? 'Lanjut Lembar ' : 'Main Lembar ') + berikut.no;
-      utama.textContent = teks;
+      $('cta-utama-teks').textContent = teks;
       utama.href = '#/lembar/' + berikut.no;
       $('cta-kedua').hidden = false;
       $('penutup-judul').textContent = 'Lembar ' + berikut.no + ' sudah menunggu.';
-      penutup.textContent = teks;
+      $('cta-penutup-teks').textContent = teks;
       penutup.href = utama.href;
     } else {
-      utama.textContent = 'Mulai main';
+      $('cta-utama-teks').textContent = 'Main sekarang';
       utama.href = '#/mulai';
       $('cta-kedua').hidden = true;
       $('penutup-judul').textContent = berikut ? 'Lembar 1 sudah menunggu.' : 'Semua ' + LEMBAR.length + ' lembar sudah selesai. Coba TTS acak.';
-      penutup.textContent = berikut ? 'Mulai main' : 'Pilih tingkat';
+      $('cta-penutup-teks').textContent = berikut ? 'Main sekarang' : 'Pilih tingkat';
       penutup.href = '#/mulai';
     }
     // Animasi contoh dimulai sedikit setelah halaman tampil, supaya mata sempat menemukan papannya.
