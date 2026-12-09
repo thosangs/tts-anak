@@ -5,7 +5,7 @@ Teka-teki silang bergambar untuk anak. Petunjuknya gambar (emoji bawaan HP dan g
 ## Isi
 
 - **40 lembar tetap** di Buku lembar, dalam 3 tingkat:
-  - Mudah, lembar 1 sampai 14: 5 kata, 3 sampai 6 huruf. Tombol huruf yang tidak dipakai di kata itu diredupkan.
+  - Mudah, lembar 1 sampai 14: 5 kata, 3 sampai 6 huruf.
   - Sedang, lembar 15 sampai 28: 7 kata, 3 sampai 8 huruf.
   - Sulit, lembar 29 sampai 40: 9 kata, 4 sampai 10 huruf.
 - **TTS acak** tanpa batas: pilih tema dan tingkat, tekan "Susun TTS baru". Setiap TTS acak punya alamat sendiri (`#/acak/<tema>/<tingkat>/<angka>`), jadi bisa dikirim ke orang lain dan isinya sama persis.

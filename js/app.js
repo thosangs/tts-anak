@@ -222,7 +222,7 @@
       if (!daftar.length) return;
       var grup = el('section', 'rak-grup');
       var h = el('h3', null, LEVEL[lv].nama + ' ');
-      var kecil = el('small', null, 'Lembar ' + daftar[0].no + ' sampai ' + daftar[daftar.length - 1].no + ' · ' + LEVEL[lv].jumlah + ' kata' + (lv === 1 ? ', huruf dibantu' : ''));
+      var kecil = el('small', null, 'Lembar ' + daftar[0].no + ' sampai ' + daftar[daftar.length - 1].no + ' · ' + LEVEL[lv].jumlah + ' kata');
       h.appendChild(kecil);
       grup.appendChild(h);
       var ol = el('ol', 'rak');
@@ -594,13 +594,9 @@
     $('kemajuan').textContent = jumlahSelesai() + '/' + M.tts.kata.length;
     $('kemajuan').setAttribute('aria-label', jumlahSelesai() + ' dari ' + M.tts.kata.length + ' kata selesai');
 
-    // Tingkat Mudah: hanya huruf yang ada di kata aktif yang menyala.
-    var hurufKata = {};
-    w.j.split('').forEach(function (h) { hurufKata[h] = true; });
+    // Semua huruf selalu bisa ditekan; papan huruf hanya mati setelah lembar selesai.
     Array.prototype.forEach.call($('papan-ketik').children, function (b) {
-      var h = b.dataset.h;
-      if (h === '⌫') { b.disabled = !!M.tamat; return; }
-      b.disabled = !!M.tamat || (M.level === 1 && !hurufKata[h]);
+      b.disabled = !!M.tamat;
     });
   }
 
@@ -1045,7 +1041,6 @@
       var k = e.key;
       if (/^[a-zA-Z]$/.test(k)) {
         var h = k.toUpperCase();
-        if (M.level === 1 && M.tts.kata[M.aktifKata].j.indexOf(h) < 0) return;
         e.preventDefault();
         ketik(h);
       } else if (k === 'Backspace' || k === 'Delete') {

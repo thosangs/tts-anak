@@ -18,7 +18,6 @@ Brief: teka-teki silang bergambar untuk anak, warna anak-anak, latar menarik, ny
 | Radius: ubin 10px, tombol 14px, kartu 20px | Tiga ukuran saja, tidak ada yang berbentuk kapsul. |
 | Gambar soal: emoji (pilihan pemilik), bentuk digambar SVG | Emoji tidak punya segilima, segienam, oval, trapesium, dan bentuk ruang. |
 | Keyboard huruf urut A sampai Z, bukan QWERTY | Anak hafal alfabet berurutan, belum hafal susunan QWERTY. |
-| Tingkat Mudah meredupkan huruf yang tidak ada di kata | Bantuan untuk anak yang baru mengenal huruf tanpa memberi jawaban. |
 | Tema terang saja, tanpa mode gelap | Identitasnya pemandangan siang yang cerah; mode gelap justru menghilangkan warna anak-anak yang diminta. |
 
 ## Gerak (MOTION 2)
