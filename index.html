@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="css/app.css?v=4">
+  <link rel="stylesheet" href="css/app.css?v=5">
 </head>
 <body>
   <!-- Latar pemandangan: hiasan saja, tidak dibaca pembaca layar -->
@@ -113,6 +113,9 @@
         <h1 id="pilih-judul">Pilih tingkat</h1>
         <p id="pilih-sub"></p>
       </div>
+      <button type="button" class="tombol ikon tombol-musik" id="pilih-musik" aria-pressed="true" aria-label="Musik">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 17.5 V5.5 L19 3.5 V15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="6.6" cy="17.6" rx="2.9" ry="2.4" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.9" ry="2.4" fill="currentColor"/><path class="ikon-coret" d="M3.5 3.5 L20.5 20.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
     </header>
 
     <main class="pilih-isi">
@@ -262,6 +265,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5 H8 L13 5 V19 L8 14.5 H4 Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="ikon-suara-on" d="M16.5 8.5 Q19 12 16.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="ikon-suara-off" d="M16 9 L21 15 M21 9 L16 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         <span id="menu-suara-teks">Suara: nyala</span>
       </button>
+      <button type="button" class="tombol menu-item tombol-musik" id="menu-musik" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 17.5 V5.5 L19 3.5 V15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="6.6" cy="17.6" rx="2.9" ry="2.4" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.9" ry="2.4" fill="currentColor"/><path class="ikon-coret" d="M3.5 3.5 L20.5 20.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <span id="menu-musik-teks">Musik: nyala</span>
+      </button>
       <button type="button" class="tombol menu-item" id="menu-huruf">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="19" height="12.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M6.5 10.2 H7.5 M10.5 10.2 H11.5 M14.5 10.2 H15.5 M18 10.2 H18.5 M8 14.5 H16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         <span id="menu-huruf-teks">Papan huruf: QWERTY</span>
@@ -291,10 +298,10 @@
 
   <div id="lembar-cetak" class="lembar-cetak"></div>
 
-  <script src="js/kata.js?v=4" defer></script>
-  <script src="js/bentuk.js?v=4" defer></script>
-  <script src="js/generator.js?v=4" defer></script>
-  <script src="js/lembar.js?v=4" defer></script>
-  <script src="js/app.js?v=4" defer></script>
+  <script src="js/kata.js?v=5" defer></script>
+  <script src="js/bentuk.js?v=5" defer></script>
+  <script src="js/generator.js?v=5" defer></script>
+  <script src="js/lembar.js?v=5" defer></script>
+  <script src="js/app.js?v=5" defer></script>
 </body>
 </html>

@@ -67,3 +67,16 @@ Brief: teka-teki silang bergambar untuk anak, warna anak-anak, latar menarik, ny
 | Level tampil di layar pilih tingkat (kartu dengan batang), di dialog selesai, dan di halaman depan untuk pemain yang kembali | Anak melihat levelnya tepat sebelum memilih lembar dan tepat setelah dapat bintang; pengunjung baru tetap melihat jaminan gratis. |
 | Daftar semua level dibuka dari kartu level | Anak bisa melihat nama level berikutnya sebagai tujuan; daftarnya langsung bergulir ke level sekarang. |
 
+## Suara dan musik
+
+| Keputusan | Alasan (satu baris) |
+|---|---|
+| Semua bunyi dari berkas CC0 yang diunduh, tidak ada nada buatan | Pemilik minta pakai yang gratis dari internet; CC0 boleh disimpan di repo publik tanpa syarat. |
+| Musik "Cozy Puzzle" (MintoDog), dibuat untuk permainan teka-teki | Tempo pelan (90 sampai 95 BPM) cocok untuk anak yang sedang berpikir; dua lagu dari satu set terdengar serasi. |
+| Dua lagu: satu untuk layar pilih, satu saat main, berganti dengan pudar 0,6 detik | Anak mendengar perbedaan antara memilih dan bermain tanpa jeda yang mengagetkan. |
+| Halaman depan tanpa musik | Orang tua yang membuka halaman depan tidak dikejutkan bunyi; musik mulai setelah memilih main. |
+| Volume musik rendah (0,22), dipelankan saat jingle selesai dan naik level | Efek dan ucapan petunjuk harus tetap terdengar jelas di atas musik. |
+| Kata belum tepat: bunyi turun yang lembut, bukan dengung error | Memberi tahu tanpa menghukum, sama seperti goyangan kotak. |
+| Lembar selesai: jingle steel drum pendek; naik level: fanfare 5,6 detik | Naik level lebih jarang, jadi bunyinya lebih besar dan lebih panjang. |
+| Musik bisa dimatikan terpisah dari suara efek | Orang tua sering mau sunyi tanpa mematikan bunyi benar/salah yang membantu anak. |
+

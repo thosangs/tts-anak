@@ -15,6 +15,7 @@ Teka-teki silang bergambar untuk anak. Petunjuknya gambar (emoji bawaan HP dan g
   - 12 level bernama, dari Pemula (0 bintang) sampai Legenda TTS (150 bintang). Ambangnya 0, 3, 8, 15, 24, 35, 48, 63, 80, 100, 125, 150. Sesudah Level 12, tiap 30 bintang naik satu level lagi.
   - 40 lembar tetap memberi paling banyak 120 bintang (Level 10, Master TTS). Level berikutnya didapat dari TTS acak.
   - "Kosongkan jawaban" dan TTS acak lama yang terhapus dari simpanan tidak menurunkan level. Hanya "Hapus semua progres" yang mengembalikan ke Level 1.
+- Suara dan musik: musik latar di layar pilih tingkat dan saat main (halaman depan sengaja sepi), efek untuk mengetik, kata benar, kata belum tepat, bantuan, lembar selesai, dan naik level. Semuanya berkas CC0 yang diunduh, bukan buatan sendiri; sumbernya di `audio/KREDIT.md`. Musik bisa dimatikan dari tombol not di layar pilih atau dari menu titik tiga saat main, dan pilihan itu tersimpan di perangkat. Efek dan ucapan diatur terpisah lewat "Suara" di menu.
 - Cetak: menu titik tiga, lalu "Cetak lembar ini". Hasilnya lembar kerja A4 dengan kotak kosong, gambar petunjuk, dan kunci jawaban terbalik di bawah.
 
 ## Cara main
@@ -73,12 +74,13 @@ Perintah ini menulis ulang `js/lembar.js`. Lembar disimpan sebagai data supaya L
 
 Semua alamat file di proyek ini relatif, jadi tetap jalan di sub-folder GitHub Pages.
 
-Setiap kali `css/` atau `js/` diubah, naikkan angka `?v=` di `index.html` (misalnya `?v=4` jadi `?v=5`). Tanpa itu, browser yang pernah membuka situs bisa memakai CSS dan JS lama dari cache selama beberapa menit, padahal HTML-nya sudah baru.
+Setiap kali `css/` atau `js/` diubah, naikkan angka `?v=` di `index.html` (misalnya `?v=5` jadi `?v=6`). Tanpa itu, browser yang pernah membuka situs bisa memakai CSS dan JS lama dari cache selama beberapa menit, padahal HTML-nya sudah baru.
 
 ## Catatan
 
 - Gambar emoji ikut gaya HP masing-masing (Apple, Google, Samsung), jadi bentuknya bisa sedikit beda antar perangkat. 4 kata yang emojinya baru (kursi, jendela, cermin, ember) hanya dipakai di TTS acak, dan hanya kalau perangkat bisa menampilkannya.
 - Favicon (kotak kuning berhuruf T) dan tulisan "TTS ANAK" di halaman depan masih sementara. Ganti kalau sudah ada logo.
+- Browser baru mengizinkan bunyi setelah layar disentuh sekali. Musik mulai di layar pilih tingkat setelah anak menekan tombol main; kalau browser masih menahannya, musik mulai pada sentuhan berikutnya. Total berkas suara sekitar 3 MB; musik hanya diunduh saat layarnya dibuka.
 - Huruf Fredoka dimuat dari Google Fonts. Kalau sedang offline, browser memakai huruf bawaan dan permainan tetap jalan.
 
 ## Struktur
@@ -90,7 +92,8 @@ js/kata.js            bank kata dan tema
 js/bentuk.js          gambar SVG untuk tema bentuk
 js/generator.js       penyusun TTS (acak dengan seed, bisa dipakai di Node juga)
 js/lembar.js          40 lembar tetap hasil tools/buat-lembar.js
-js/app.js             logika permainan, simpan progres, suara, cetak
+js/app.js             logika permainan, simpan progres, suara dan musik, cetak
+audio/                musik dan efek suara (CC0), sumbernya di audio/KREDIT.md
 tools/buat-lembar.js  penyusun 40 lembar
 DESIGN.md             arah desain dan alasan tiap keputusan
 ```

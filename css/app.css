@@ -693,9 +693,17 @@ body.di-depan .awan-3 { top: 520px; }
 
 .dialog-menu h2 { margin-bottom: 14px; }
 .menu-daftar { display: grid; gap: 10px; }
+/* Layar pendek (HP miring): menu dua kolom supaya tombol Tutup tetap terlihat */
+@media (max-height: 500px) and (min-width: 560px) {
+  .dialog-menu { width: min(92vw, 600px); }
+  .menu-daftar { grid-template-columns: 1fr 1fr; }
+}
 .menu-item { justify-content: flex-start; width: 100%; }
 .menu-item[aria-pressed="false"] .ikon-suara-on { display: none; }
 .menu-item[aria-pressed="true"] .ikon-suara-off { display: none; }
+.tombol-musik[aria-pressed="true"] .ikon-coret { display: none; }
+.layar-pilih .tombol-musik { margin-left: auto; flex: none; }
+.layar-pilih .tombol-musik[aria-pressed="false"] { background: var(--kertas); color: var(--tinta-2); }
 
 .konfeti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; display: none; }
 

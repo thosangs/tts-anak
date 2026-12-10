@@ -74,7 +74,7 @@
 
   /* ---------------- Simpanan di perangkat ---------------- */
   var KUNCI = 'tts-anak:v1';
-  var simpanan = { suara: true, huruf: 'qwerty', lembar: {}, acak: [], koleksi: {}, levelDirayakan: 1 };
+  var simpanan = { suara: true, musik: true, huruf: 'qwerty', lembar: {}, acak: [], koleksi: {}, levelDirayakan: 1 };
   var bisaSimpan = true;
 
   function muat() {
@@ -84,6 +84,7 @@
       var s = JSON.parse(localStorage.getItem(KUNCI) || 'null');
       if (s && typeof s === 'object' && s.lembar) {
         simpanan.suara = s.suara !== false;
+        simpanan.musik = s.musik !== false;
         simpanan.huruf = s.huruf === 'abc' ? 'abc' : 'qwerty';
         simpanan.lembar = s.lembar || {};
         simpanan.acak = Array.isArray(s.acak) ? s.acak : [];
@@ -155,34 +156,126 @@
     if (tanpaGerak) { void isi.offsetWidth; isi.classList.remove('diam'); }
   }
 
-  /* ---------------- Suara ---------------- */
+  /* ---------------- Suara dan musik ----------------
+     Semua bunyi dari berkas di audio/ (sumber dan lisensinya di audio/KREDIT.md).
+     Efek dimainkan lewat Web Audio supaya bisa tumpang tindih tanpa jeda. Musik memakai elemen
+     <audio> yang disambung ke Web Audio, supaya volumenya bisa diatur juga di iPhone. */
   var ac = null;
-  function bunyi(jenis) {
-    if (!simpanan.suara) return;
+  var EFEK = {
+    ketik: ['audio/ketik.wav', 0.45],
+    benar: ['audio/benar.wav', 0.7],
+    salah: ['audio/salah.wav', 0.55],
+    bantu: ['audio/bantu.wav', 0.55],
+    tamat: ['audio/selesai.wav', 0.8],
+    naik: ['audio/naik.mp3', 0.75]
+  };
+  var penyangga = {}, janjiEfek = {};
+  function konteks() {
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       if (ac.state === 'suspended') ac.resume();
-    } catch (err) { return; }
-    var NADA = {
-      ketik: [[620, 0, .05, .05]],
-      benar: [[523, 0, .14, .16], [784, .1, .22, .16]],
-      salah: [[247, 0, .16, .14], [196, .12, .22, .14]],
-      bantu: [[880, 0, .08, .1], [1047, .07, .12, .1]],
-      tamat: [[523, 0, .14, .16], [659, .13, .14, .16], [784, .26, .14, .16], [1047, .39, .4, .18]],
-      naik: [[523, 0, .12, .15], [659, .12, .12, .15], [784, .24, .12, .15], [1047, .36, .2, .17], [784, .6, .1, .13], [1047, .72, .1, .15], [1319, .84, .55, .19]]
-    }[jenis];
-    if (!NADA) return;
-    var t = ac.currentTime;
-    NADA.forEach(function (n) {
-      var o = ac.createOscillator(), g = ac.createGain();
-      o.type = jenis === 'salah' ? 'triangle' : 'sine';
-      o.frequency.value = n[0];
-      g.gain.setValueAtTime(0.0001, t + n[1]);
-      g.gain.exponentialRampToValueAtTime(n[3], t + n[1] + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]);
-      o.connect(g); g.connect(ac.destination);
-      o.start(t + n[1]); o.stop(t + n[1] + n[2] + 0.05);
+      return ac;
+    } catch (err) { return null; }
+  }
+  function muatEfek(jenis) {
+    if (penyangga[jenis]) return Promise.resolve(penyangga[jenis]);
+    if (janjiEfek[jenis]) return janjiEfek[jenis];
+    var c = konteks();
+    if (!c || !window.fetch) return Promise.resolve(null);
+    janjiEfek[jenis] = fetch(EFEK[jenis][0])
+      .then(function (r) { return r.arrayBuffer(); })
+      .then(function (data) { return new Promise(function (ok, gagal) { c.decodeAudioData(data, ok, gagal); }); })
+      .then(function (buf) { penyangga[jenis] = buf; return buf; })
+      .catch(function () { janjiEfek[jenis] = null; return null; });
+    return janjiEfek[jenis];
+  }
+  function putar(jenis, buf) {
+    var c = konteks();
+    if (!c || !buf) return;
+    var s = c.createBufferSource(), g = c.createGain();
+    s.buffer = buf;
+    g.gain.value = EFEK[jenis][1];
+    s.connect(g); g.connect(c.destination);
+    s.start(0);
+    // Jingle selesai dan naik level jadi yang paling terdengar: musik dipelankan sebentar.
+    if (jenis === 'tamat' || jenis === 'naik') redamMusik(buf.duration);
+  }
+  function bunyi(jenis) {
+    if (!simpanan.suara || !EFEK[jenis]) return;
+    if (penyangga[jenis]) { putar(jenis, penyangga[jenis]); return; }
+    // Bunyi ketik yang terlambat terdengar aneh; yang lain tetap diputar begitu berkasnya siap.
+    muatEfek(jenis).then(function (buf) { if (jenis !== 'ketik' && simpanan.suara) putar(jenis, buf); });
+  }
+
+  var MUSIK = { pilih: 'audio/musik-pilih.mp3', main: 'audio/musik-main.mp3' };
+  var VOL_MUSIK = 0.22;
+  var musik = { mau: null, el: {}, gain: {}, redam: 0, jedaRedam: null };
+  function elMusik(nama) {
+    if (musik.el[nama]) return musik.el[nama];
+    var el = new Audio();
+    el.src = MUSIK[nama];
+    el.loop = true;
+    el.preload = 'auto';
+    var c = konteks();
+    if (c && c.createMediaElementSource) {
+      try {
+        var g = c.createGain();
+        g.gain.value = 0;
+        c.createMediaElementSource(el).connect(g);
+        g.connect(c.destination);
+        musik.gain[nama] = g;
+      } catch (err) { musik.gain[nama] = null; }
+    }
+    if (!musik.gain[nama]) el.volume = 0;
+    musik.el[nama] = el;
+    return el;
+  }
+  function aturVolume(nama, v, detik) {
+    var g = musik.gain[nama];
+    if (g) {
+      var t = ac.currentTime;
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.linearRampToValueAtTime(v, t + detik);
+    } else if (musik.el[nama]) {
+      musik.el[nama].volume = v;
+    }
+  }
+  // Memutar musik layar yang sedang tampil, atau menghentikannya. Aman dipanggil berkali-kali.
+  function segarkanMusik() {
+    var nama = simpanan.musik && !document.hidden ? musik.mau : null;
+    Object.keys(MUSIK).forEach(function (n) {
+      var el = musik.el[n];
+      if (n === nama) {
+        el = elMusik(n);
+        aturVolume(n, VOL_MUSIK * (musik.redam ? 0.2 : 1), musik.redam ? 0.25 : 1);
+        if (el.paused) {
+          var janji = el.play();
+          if (janji && janji.catch) janji.catch(function () {});
+        }
+      } else if (el && !el.paused) {
+        if (document.hidden) { el.pause(); return; }
+        aturVolume(n, 0, 0.6);
+        setTimeout(function () { if (musik.mau !== n || !simpanan.musik) el.pause(); }, 650);
+      }
     });
+  }
+  function pakaiMusik(nama) {
+    musik.mau = nama;
+    segarkanMusik();
+  }
+  function redamMusik(detik) {
+    musik.redam = 1;
+    segarkanMusik();
+    clearTimeout(musik.jedaRedam);
+    musik.jedaRedam = setTimeout(function () { musik.redam = 0; segarkanMusik(); }, (detik + 0.3) * 1000);
+  }
+  // Browser baru mengizinkan bunyi setelah sentuhan atau tombol pertama. Di setiap sentuhan,
+  // bangunkan Web Audio, siapkan efek, dan mulai musik layar ini kalau belum jalan.
+  function bukaKunciSuara() {
+    if (!konteks()) return;
+    Object.keys(EFEK).forEach(muatEfek);
+    if (simpanan.musik && musik.mau && (!musik.el[musik.mau] || musik.el[musik.mau].paused)) segarkanMusik();
   }
 
   var suaraID = null;
@@ -1241,6 +1334,20 @@
   function segarkanMenuHuruf() {
     $('menu-huruf-teks').textContent = simpanan.huruf === 'abc' ? 'Papan huruf: ABC' : 'Papan huruf: QWERTY';
   }
+  function segarkanTombolMusik() {
+    var nyala = simpanan.musik;
+    [$('menu-musik'), $('pilih-musik')].forEach(function (b) {
+      b.setAttribute('aria-pressed', nyala ? 'true' : 'false');
+    });
+    $('menu-musik-teks').textContent = nyala ? 'Musik: nyala' : 'Musik: mati';
+    $('pilih-musik').setAttribute('aria-label', nyala ? 'Musik: nyala. Ketuk untuk mematikan' : 'Musik: mati. Ketuk untuk menyalakan');
+  }
+  function gantiMusik() {
+    simpanan.musik = !simpanan.musik;
+    tulis();
+    segarkanTombolMusik();
+    segarkanMusik();
+  }
   function segarkanMenuSuara() {
     var b = $('menu-suara');
     b.setAttribute('aria-pressed', simpanan.suara ? 'true' : 'false');
@@ -1255,6 +1362,8 @@
     $('main').hidden = nama !== 'main';
     document.body.classList.toggle('di-depan', nama === 'beranda');
     window.scrollTo(0, 0);
+    // Halaman depan sepi; musik mulai di layar pilih tingkat dan berganti saat main.
+    pakaiMusik(nama === 'beranda' ? null : nama);
   }
 
   function rute() {
@@ -1282,6 +1391,7 @@
     bangunPilihan();
     bangunPapanKetik();
     segarkanMenuSuara();
+    segarkanTombolMusik();
     segarkanMenuHuruf();
     $('papan-ketik').addEventListener('click', function (e) {
       var b = e.target.closest('.tuts');
@@ -1321,6 +1431,12 @@
       if (simpanan.suara) bunyi('benar');
       else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     });
+    $('menu-musik').addEventListener('click', gantiMusik);
+    $('pilih-musik').addEventListener('click', gantiMusik);
+    ['click', 'touchend', 'keydown'].forEach(function (jenis) {
+      document.addEventListener(jenis, bukaKunciSuara, true);
+    });
+    document.addEventListener('visibilitychange', segarkanMusik);
     $('menu-huruf').addEventListener('click', function () {
       simpanan.huruf = simpanan.huruf === 'abc' ? 'qwerty' : 'abc';
       tulis();
