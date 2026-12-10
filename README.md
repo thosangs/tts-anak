@@ -4,17 +4,18 @@ Teka-teki silang bergambar untuk anak. Petunjuknya gambar (emoji bawaan HP dan g
 
 ## Isi
 
-- **40 lembar tetap**, dikelompokkan dalam 3 tingkat:
-  - Mudah, lembar 1 sampai 14: 5 kata, 3 sampai 6 huruf.
-  - Sedang, lembar 15 sampai 28: 7 kata, 3 sampai 8 huruf.
-  - Sulit, lembar 29 sampai 40: 9 kata, 4 sampai 10 huruf.
+- **46 lembar tetap**, dikelompokkan dalam 3 tingkat:
+  - Mudah, 16 lembar (1 sampai 14, ditambah Bendera 41 dan 42): 5 kata, 3 sampai 6 huruf.
+  - Sedang, 16 lembar (15 sampai 28, ditambah Bendera 43 dan 44): 7 kata, 3 sampai 8 huruf.
+  - Sulit, 14 lembar (29 sampai 40, ditambah Bendera 45 dan 46): 9 kata, 4 sampai 10 huruf.
+  - Lembar Bendera diberi nomor 41 sampai 46 supaya nomor dan jawaban tersimpan di lembar 1 sampai 40 tidak berubah. Di halaman tingkat, lembar itu ada di akhir daftar.
 - **TTS acak** tanpa batas: di halaman tingkat, pilih tema lalu tekan "Susun TTS baru" (tingkatnya mengikuti halaman yang sedang dibuka). Setiap TTS acak punya alamat sendiri (`#/acak/<tema>/<tingkat>/<angka>`), jadi bisa dikirim ke orang lain dan isinya sama persis.
 - 230 kata di 7 tema: hewan 55, barang 60, bendera 35, kota 30, anggota badan 17, bentuk 17, buah 16.
-- Tema Bendera: 35 negara, gambarnya bendera dan jawabannya nama negara dalam bahasa Indonesia (Indonesia, Jepang, Arab Saudi, dan lainnya). Tema ini hanya ada di TTS acak, baik dipilih sendiri maupun lewat "Campur"; 40 lembar tetap tidak diubah supaya jawaban yang tersimpan tidak hilang.
+- Tema Bendera: 35 negara, gambarnya bendera dan jawabannya nama negara dalam bahasa Indonesia (Indonesia, Jepang, Arab Saudi, dan lainnya). Tema ini ada di 6 lembar tetap (41 sampai 46) dan di TTS acak, baik dipilih sendiri maupun lewat "Campur".
 - Bintang: tanpa bantuan dapat 3 bintang, paling banyak 2 bantuan dapat 2 bintang, lebih dari itu 1 bintang.
 - Level pemain: semua bintang dijumlah jadi poin level, dari lembar tetap maupun TTS acak. Yang dihitung bintang terbaik tiap lembar, jadi mengulang lembar yang sama tidak menambah poin, tapi memperbaiki bintangnya menambah. Setiap naik level ada perayaan: lencana baru dan namanya, nada, konfeti (tidak muncul kalau perangkat meminta gerak dikurangi), dan ucapan "Naik ke level N" kalau perangkat punya suara bahasa Indonesia.
   - 12 level bernama, dari Pemula (0 bintang) sampai Legenda TTS (150 bintang). Ambangnya 0, 3, 8, 15, 24, 35, 48, 63, 80, 100, 125, 150. Sesudah Level 12, tiap 30 bintang naik satu level lagi.
-  - 40 lembar tetap memberi paling banyak 120 bintang (Level 10, Master TTS). Level berikutnya didapat dari TTS acak.
+  - 46 lembar tetap memberi paling banyak 138 bintang (Level 11, Bintang TTS). Level berikutnya didapat dari TTS acak.
   - "Kosongkan jawaban" dan TTS acak lama yang terhapus dari simpanan tidak menurunkan level. Hanya "Hapus semua progres" yang mengembalikan ke Level 1.
 - Suara dan musik: musik latar di layar pilih tingkat dan saat main (halaman depan sengaja sepi), efek untuk mengetik, kata benar, kata belum tepat, bantuan, lembar selesai, dan naik level. Semuanya berkas CC0 yang diunduh, bukan buatan sendiri; sumbernya di `audio/KREDIT.md`. Musik bisa dimatikan dari tombol not di layar pilih atau dari menu titik tiga saat main, dan pilihan itu tersimpan di perangkat. Efek dan ucapan diatur terpisah lewat "Suara" di menu.
 - Cetak: menu titik tiga, lalu "Cetak lembar ini". Hasilnya lembar kerja A4 dengan kotak kosong, gambar petunjuk, dan kunci jawaban terbalik di bawah.
@@ -63,15 +64,19 @@ bendera('KUBA', 'CU', 'Negara pulau di Laut Karibia, ibu kotanya Havana'),
 
 Urutannya: jawaban (huruf besar, tanpa spasi atau tanda hubung), gambar (emoji, atau `'svg:<nama>'` untuk bentuk dari `js/bentuk.js`), petunjuk singkat, lalu cara tulis yang benar kalau beda dari jawabannya (opsional).
 
-Kata baru langsung ikut di TTS acak. 40 lembar tetap tidak berubah sampai lembarnya disusun ulang.
+Kata baru langsung ikut di TTS acak. Lembar tetap yang sudah ada tidak berubah.
 
-## Menyusun ulang 40 lembar
+## Menambah lembar tetap
+
+Tambahkan baris di akhir `RENCANA` di `tools/buat-lembar.js` (tema dan tingkat), lalu jalankan:
 
 ```bash
 node tools/buat-lembar.js
 ```
 
-Perintah ini menulis ulang `js/lembar.js`. Lembar disimpan sebagai data supaya Lembar 7 hari ini tetap Lembar 7 besok walau bank kata bertambah. Jalankan hanya kalau memang ingin mengganti isi lembar: anak yang sedang mengerjakan lembar lama bisa kehilangan jawabannya di lembar itu. Skrip berhenti dengan pesan galat kalau ada lembar yang tidak bisa memuat semua katanya.
+Lembar disimpan sebagai data di `js/lembar.js` supaya Lembar 7 hari ini tetap Lembar 7 besok walau bank kata bertambah. Skrip hanya menyusun lembar yang belum ada dan tidak mengubah lembar lama, karena jawaban anak tersimpan per nomor lembar. Skrip berhenti dengan pesan galat kalau `RENCANA` tidak cocok dengan lembar yang sudah ada, atau kalau ada lembar baru yang tidak bisa memuat semua katanya.
+
+Untuk menyusun ulang semuanya, hapus `js/lembar.js` lalu jalankan perintah yang sama. Anak yang sedang mengerjakan lembar lama bisa kehilangan jawabannya.
 
 ## Pasang di GitHub Pages
 
@@ -81,12 +86,12 @@ Perintah ini menulis ulang `js/lembar.js`. Lembar disimpan sebagai data supaya L
 
 Semua alamat file di proyek ini relatif, jadi tetap jalan di sub-folder GitHub Pages.
 
-Setiap kali `css/` atau `js/` diubah, naikkan angka `?v=` di `index.html` (misalnya `?v=5` jadi `?v=6`). Tanpa itu, browser yang pernah membuka situs bisa memakai CSS dan JS lama dari cache selama beberapa menit, padahal HTML-nya sudah baru.
+Setiap kali `css/` atau `js/` diubah, naikkan angka `?v=` di `index.html` (misalnya `?v=7` jadi `?v=8`). Tanpa itu, browser yang pernah membuka situs bisa memakai CSS dan JS lama dari cache selama beberapa menit, padahal HTML-nya sudah baru.
 
 ## Catatan
 
 - Gambar emoji ikut gaya HP masing-masing (Apple, Google, Samsung), jadi bentuknya bisa sedikit beda antar perangkat. 4 kata yang emojinya baru (kursi, jendela, cermin, ember) hanya dipakai di TTS acak, dan hanya kalau perangkat bisa menampilkannya.
-- Bendera emoji tampil di HP dan tablet (Android, iPhone, iPad) dan di Mac, tapi sebagian komputer Windows hanya menampilkan dua huruf (misalnya "ID"). Di perangkat seperti itu tombol tema Bendera redup dengan penjelasan, "Campur" tidak memakai bendera, dan alamat TTS bendera yang dikirim orang lain menampilkan pesan untuk membukanya dari HP atau tablet.
+- Bendera emoji tampil di HP dan tablet (Android, iPhone, iPad) dan di Mac, tapi sebagian komputer Windows hanya menampilkan dua huruf (misalnya "ID"). Di perangkat seperti itu tombol tema Bendera dan Lembar 41 sampai 46 tampil bergaris putus-putus dengan penjelasan, "Campur" tidak memakai bendera, dan membuka lembar atau alamat TTS bendera menampilkan pesan untuk membukanya dari HP atau tablet. Lembar Bendera dilewati saat memilih lembar berikutnya, dan hitungan "selesai" hanya memakai lembar yang bisa dimainkan.
 - Favicon (kotak kuning berhuruf T) dan tulisan "TTS ANAK" di halaman depan masih sementara. Ganti kalau sudah ada logo.
 - Browser baru mengizinkan bunyi setelah layar disentuh sekali. Musik mulai di layar pilih tingkat setelah anak menekan tombol main; kalau browser masih menahannya, musik mulai pada sentuhan berikutnya. Total berkas suara sekitar 3 MB; musik hanya diunduh saat layarnya dibuka.
 - Huruf Fredoka dimuat dari Google Fonts. Kalau sedang offline, browser memakai huruf bawaan dan permainan tetap jalan.
@@ -99,9 +104,9 @@ css/app.css           semua gaya, termasuk tata letak HP, tablet, dan cetak
 js/kata.js            bank kata dan tema
 js/bentuk.js          gambar SVG untuk tema bentuk
 js/generator.js       penyusun TTS (acak dengan seed, bisa dipakai di Node juga)
-js/lembar.js          40 lembar tetap hasil tools/buat-lembar.js
+js/lembar.js          46 lembar tetap hasil tools/buat-lembar.js
 js/app.js             logika permainan, simpan progres, suara dan musik, cetak
 audio/                musik dan efek suara (CC0), sumbernya di audio/KREDIT.md
-tools/buat-lembar.js  penyusun 40 lembar
+tools/buat-lembar.js  penyusun lembar tetap (hanya menambah)
 DESIGN.md             arah desain dan alasan tiap keputusan
 ```

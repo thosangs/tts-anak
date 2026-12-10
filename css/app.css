@@ -391,6 +391,11 @@ body.di-depan .awan-3 { top: 520px; }
 .ubin.tuntas { background: var(--hijau-muda); }
 .ubin.tuntas .ubin-no { background: var(--hijau); }
 .ubin.jalan .ubin-tema::after { content: ' · lanjut'; font-weight: 600; }
+/* Lembar Bendera di perangkat yang tidak bisa menampilkan bendera: tetap terlihat, ketuk untuk penjelasan. */
+.ubin.mati { border-style: dashed; background: var(--kertas); color: var(--tinta-2); box-shadow: none; }
+.ubin.mati .gbr, .ubin.mati .ubin-bintang { opacity: .55; }
+/* Catatan berada di atas langit, jadi diberi alas kertas seperti catatan di kaki halaman. */
+.rak-catatan { margin-top: 12px; padding: 6px 10px; background: var(--kertas); border: 2px solid var(--tinta); border-radius: 10px; }
 
 .beranda-kaki { margin-top: 18px; padding: 16px 4px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 15px; }
 .beranda-kaki p { background: var(--kertas); border: 2px solid var(--tinta); border-radius: 10px; padding: 6px 10px; }

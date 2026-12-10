@@ -59,7 +59,7 @@ Brief: teka-teki silang bergambar untuk anak, warna anak-anak, latar menarik, ny
 | Poin level = jumlah bintang terbaik tiap lembar | Bintang sudah dimengerti anak; tidak perlu satuan kedua seperti XP atau koin. |
 | Catatan bintang terpisah dari jawaban (`koleksi`) | "Kosongkan jawaban" dan TTS acak lama yang dibuang tidak boleh membuat level turun; anak tidak pernah kehilangan level karena hal itu. |
 | Ambang pendek di awal (3, 8, 15), makin panjang ke atas | Lembar pertama dengan 3 bintang langsung naik ke Level 2, jadi perayaan pertama datang cepat; level atas tetap terasa sebagai capaian. |
-| 12 level bernama, lalu tiap 30 bintang naik terus | 40 lembar tetap habis di Level 10; TTS acak tanpa batas tetap memberi alasan main. |
+| 12 level bernama, lalu tiap 30 bintang naik terus | Lembar tetap habis di Level 11 (46 lembar, 138 bintang); TTS acak tanpa batas tetap memberi alasan main. |
 | Nama level kata Indonesia (Pemula, Penebak Cilik, sampai Legenda TTS) | Anak membaca namanya keras-keras; nama harus bisa dibaca dan masuk akal untuk umur SD. |
 | Lencana level memakai ubin magnet yang sama dengan logo, warnanya bergiliran kuning, biru, hijau, koral | Lencana terasa satu set dengan huruf "TTS ANAK"; koral di sini warna magnet logo, bukan tombol. |
 | Perayaan naik level di dialog sendiri, muncul setelah batang di dialog selesai penuh | Dua kabar baik (lembar selesai, naik level) tidak berebut tempat; urutannya bisa diikuti anak. |
@@ -88,7 +88,9 @@ Brief: teka-teki silang bergambar untuk anak, warna anak-anak, latar menarik, ny
 | Petunjuk tulisan menyebut hal yang dikenal anak (Menara Eiffel, kanguru, piramida), bukan warna bendera | Warna bendera sudah terlihat di gambar; petunjuk kedua memberi jalan lain untuk menebak. |
 | 35 negara: tetangga ASEAN dulu, lalu negara yang sering muncul di buku dan berita anak | Anak Indonesia paling mudah mulai dari bendera tetangga. |
 | Negara yang namanya lebih dari 10 huruf tidak dimasukkan (Korea Selatan, Selandia Baru) | Batas panjang jawaban tingkat Sulit 10 huruf; menyingkat nama negara akan salah. |
-| Hanya di TTS acak, 40 lembar tetap tidak disusun ulang | Menyusun ulang mengganti isi lembar dan menghapus jawaban yang sedang dikerjakan anak. |
+| Masuk buku sebagai Lembar 41 sampai 46, dua per tingkat; lembar 1 sampai 40 tidak disusun ulang | Jawaban tersimpan per nomor lembar; menyisipkan atau menyusun ulang akan memindahkan jawaban anak ke lembar lain. Dua per tingkat sama dengan tema lain. |
+| Halaman tingkat menulis "16 lembar", bukan rentang nomor | Nomor lembar satu tingkat tidak lagi berurutan (1 sampai 14, lalu 41 dan 42). |
+| Lembar Bendera yang tidak bisa tampil tetap ada di daftar, bergaris putus-putus, dan bisa diketuk untuk penjelasan | Sama dengan tombol tema; lembar berikutnya dan hitungan "selesai" melewatinya supaya anak tidak terjebak di lembar yang tidak bisa dimainkan. |
 | Di perangkat yang tidak bisa menampilkan bendera, tombol tema redup dengan penjelasan, bukan disembunyikan | Orang tua tahu temanya ada dan bisa membukanya dari HP; ikon cadangan bendera merah polos dipakai di tombol itu. |
 | Ubin tema mengalir 1, 2, atau 3 kolom, baris terakhir di tengah | Tujuh tema membuat satu ubin sendirian; di tengah terlihat sengaja, bukan lubang. |
 

@@ -81,6 +81,10 @@
   function gambarTema(t) {
     return t.cadangan && !emojiDidukung(t.gambar) ? t.cadangan : t.gambar;
   }
+  // Lembar tetap bertema Bendera menandai katanya "baru"; lembar itu hanya dibuka kalau benderanya tampil.
+  function lembarBisa(l) {
+    return l.kata.every(function (w) { return !w.baru || emojiDidukung(w.g); });
+  }
 
   /* ---------------- Simpanan di perangkat ---------------- */
   var KUNCI = 'tts-anak:v1';
@@ -321,10 +325,12 @@
   }
 
   function lembarTingkat(lv) { return LEMBAR.filter(function (l) { return l.level === lv; }); }
+  // Lembar yang bisa dimainkan di perangkat ini (tanpa lembar Bendera kalau benderanya tidak tampil).
+  function jumlahBisa() { return LEMBAR.filter(lembarBisa).length; }
   function lembarBerikut(daftar) {
     daftar = daftar || LEMBAR;
     for (var i = 0; i < daftar.length; i++) {
-      if (statusLembar('L' + daftar[i].no) !== 'tuntas') return daftar[i];
+      if (lembarBisa(daftar[i]) && statusLembar('L' + daftar[i].no) !== 'tuntas') return daftar[i];
     }
     return null;
   }
@@ -363,7 +369,7 @@
         '<strong></strong><span class="tangga-kata"></span><span class="tangga-lembar"></span>';
       li.querySelector('strong').textContent = L.nama;
       li.querySelector('.tangga-kata').textContent = L.jumlah + ' kata, ' + L.min + ' sampai ' + L.max + ' huruf';
-      li.querySelector('.tangga-lembar').textContent = 'Lembar ' + d[0].no + ' sampai ' + d[d.length - 1].no;
+      li.querySelector('.tangga-lembar').textContent = d.length + ' lembar';
       tangga.appendChild(li);
     });
     $('tangga-sub').textContent = LEMBAR.length + ' lembar siap main. Mulai dari ' + LEVEL[1].jumlah +
@@ -464,7 +470,7 @@
       $('cta-utama-teks').textContent = 'Main sekarang';
       utama.href = '#/mulai';
       $('cta-kedua').hidden = true;
-      $('penutup-judul').textContent = berikut ? 'Lembar 1 sudah menunggu.' : 'Semua ' + LEMBAR.length + ' lembar sudah selesai. Coba TTS acak.';
+      $('penutup-judul').textContent = berikut ? 'Lembar 1 sudah menunggu.' : 'Semua ' + jumlahBisa() + ' lembar sudah selesai. Coba TTS acak.';
       $('cta-penutup-teks').textContent = berikut ? 'Main sekarang' : 'Pilih tingkat';
       penutup.href = '#/mulai';
     }
@@ -525,7 +531,7 @@
       $('lanjut-tombol').textContent = (st === 'jalan' ? 'Lanjut Lembar ' : 'Main Lembar ') + berikut.no;
       $('lanjut-tombol').href = '#/lembar/' + berikut.no;
     } else if (lanjut) {
-      $('lanjut-judul').textContent = 'Semua ' + LEMBAR.length + ' lembar selesai';
+      $('lanjut-judul').textContent = 'Semua ' + jumlahBisa() + ' lembar selesai';
       $('lanjut-sub').textContent = 'Hebat! Sekarang coba TTS acak dengan tema pilihanmu.';
       $('lanjut-gambar').innerHTML = ikonBintang(true, 54);
       $('lanjut-tombol').textContent = 'Susun TTS acak';
@@ -537,6 +543,7 @@
     var total = 0;
     [1, 2, 3].forEach(function (lv) {
       var d = lembarTingkat(lv), L = LEVEL[lv];
+      var bisa = d.filter(lembarBisa).length;
       var tuntas = 0;
       d.forEach(function (l) {
         total += bintangLembar('L' + l.no);
@@ -551,8 +558,8 @@
       a.querySelector('strong').textContent = L.nama;
       a.querySelector('.tingkat-kata').textContent = L.jumlah + ' kata, ' + L.min + ' sampai ' + L.max + ' huruf';
       a.querySelector('.tingkat-kemajuan').textContent = tuntas
-        ? tuntas + ' dari ' + d.length + ' lembar selesai'
-        : d.length + ' lembar' + (lv === 1 && !lanjut ? ', cocok untuk mulai' : '');
+        ? tuntas + ' dari ' + bisa + ' lembar selesai'
+        : bisa + ' lembar' + (lv === 1 && !lanjut ? ', cocok untuk mulai' : '');
       li.appendChild(a);
       ul.appendChild(li);
     });
@@ -577,17 +584,21 @@
     var rak = $('rak');
     rak.innerHTML = '';
     var total = 0;
+    var bisa = 0, adaMati = false;
     d.forEach(function (l) {
       var id = 'L' + l.no, st = statusLembar(id), b = bintangLembar(id);
+      var main = lembarBisa(l);
       total += b;
+      if (main) bisa++; else adaMati = true;
       var li = el('li');
-      var a = el('a', 'ubin' + (st !== 'baru' ? ' ' + st : '') + (berikut && berikut.no === l.no ? ' berikut' : ''));
+      var a = el('a', 'ubin' + (st !== 'baru' ? ' ' + st : '') + (berikut && berikut.no === l.no ? ' berikut' : '') + (main ? '' : ' mati'));
       a.href = '#/lembar/' + l.no;
-      a.setAttribute('aria-label', 'Lembar ' + l.no + ', ' + NAMA_TEMA[l.tema] + ', ' +
-        (st === 'tuntas' ? b + ' bintang' : st === 'jalan' ? 'sedang dikerjakan' : 'belum dimainkan'));
+      a.setAttribute('aria-label', 'Lembar ' + l.no + ', ' + NAMA_TEMA[l.tema] + ', ' + (!main ? 'gambarnya belum bisa tampil di perangkat ini' :
+        st === 'tuntas' ? b + ' bintang' : st === 'jalan' ? 'sedang dikerjakan' : 'belum dimainkan'));
       var bintang = '';
       for (var s = 0; s < 3; s++) bintang += ikonBintang(s < b, 16);
-      a.innerHTML = '<span class="ubin-no" aria-hidden="true"></span>' + gambarHTML(l.kata[0].g) +
+      var kat = KATA.KATEGORI.filter(function (k) { return k.id === l.tema; })[0];
+      a.innerHTML = '<span class="ubin-no" aria-hidden="true"></span>' + gambarHTML(main || !kat ? l.kata[0].g : gambarTema(kat)) +
         '<span class="ubin-tema" aria-hidden="true"></span><span class="ubin-bintang" aria-hidden="true">' + bintang + '</span>';
       a.querySelector('.ubin-no').textContent = l.no;
       a.querySelector('.ubin-tema').textContent = NAMA_TEMA[l.tema];
@@ -596,7 +607,8 @@
     });
 
     $('pilih-judul').textContent = L.nama;
-    $('pilih-sub').textContent = 'Lembar ' + d[0].no + ' sampai ' + d[d.length - 1].no + ' · bintang ' + total + ' dari ' + d.length * 3;
+    $('pilih-sub').textContent = d.length + ' lembar · bintang ' + total + ' dari ' + bisa * 3;
+    $('rak-catatan').hidden = !adaMati;
     $('pilih-kembali').href = '#/mulai';
     $('pilih-kembali').setAttribute('aria-label', 'Kembali ke pilih tingkat');
     $('pabrik-sub').textContent = 'Pilih tema. Setiap kali ditekan, ' + L.jumlah + ' kata dan susunannya berbeda.';
@@ -666,8 +678,19 @@
         [{ teks: 'Pilih tingkat', href: '#/mulai', utama: true }]);
       return;
     }
-    var berikut = l.no < LEMBAR.length ? l.no + 1 : null;
     $('btn-kembali').href = '#/tingkat/' + l.level;
+    if (!lembarBisa(l)) {
+      $('judul-lembar').textContent = 'Lembar ' + l.no;
+      $('sub-lembar').textContent = NAMA_TEMA[l.tema] + ' · ' + LEVEL[l.level].nama;
+      document.title = 'Lembar ' + l.no + ' · TTS Anak';
+      tampilGalat('Gambar bendera belum bisa tampil di sini',
+        'Perangkat ini belum bisa menampilkan gambar bendera. Buka Lembar ' + l.no + ' dari HP atau tablet, atau pilih lembar lain.',
+        [{ teks: 'Pilih lembar lain', href: '#/tingkat/' + l.level, utama: true }]);
+      return;
+    }
+    // Lembar berikutnya: nomor sesudahnya yang bisa dimainkan di perangkat ini.
+    var sesudah = LEMBAR.filter(function (x) { return x.no > l.no && lembarBisa(x); })[0];
+    var berikut = sesudah ? sesudah.no : null;
     mulaiMain(JSON.parse(JSON.stringify(l)), {
       id: 'L' + l.no,
       judul: 'Lembar ' + l.no,

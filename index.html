@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>TTS Anak: teka-teki silang bergambar</title>
-  <meta name="description" content="Teka-teki silang bergambar untuk anak, gratis dan tanpa iklan. Tebak hewan, buah, anggota badan, barang, bentuk, dan kota dari gambarnya. 40 lembar siap main di HP dan tablet, plus TTS acak.">
+  <meta name="description" content="Teka-teki silang bergambar untuk anak, gratis dan tanpa iklan. Tebak hewan, buah, anggota badan, barang, bentuk, kota, dan bendera negara dari gambarnya. 46 lembar siap main di HP dan tablet, plus TTS acak.">
   <meta name="theme-color" content="#8CD3F7">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='5' width='54' height='54' rx='12' fill='%23FFC93C' stroke='%232A2340' stroke-width='5'/%3E%3Ctext x='32' y='45' font-family='Arial Rounded MT Bold,Arial,sans-serif' font-weight='700' font-size='36' text-anchor='middle' fill='%232A2340'%3ET%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="css/app.css?v=6">
+  <link rel="stylesheet" href="css/app.css?v=7">
 </head>
 <body>
   <!-- Latar pemandangan: hiasan saja, tidak dibaca pembaca layar -->
@@ -142,6 +142,7 @@
 
       <div id="pilih-tingkat" hidden>
         <ol class="rak" id="rak" aria-label="Daftar lembar"></ol>
+        <p class="kecil rak-catatan" id="rak-catatan" hidden>Lembar bergaris putus-putus berisi gambar bendera yang belum bisa tampil di perangkat ini. Coba buka dari HP atau tablet.</p>
         <section class="kartu pabrik" id="pabrik" aria-labelledby="pabrik-judul">
           <h2 id="pabrik-judul">Mau TTS baru?</h2>
           <p class="kecil" id="pabrik-sub">Pilih tema. Setiap kali ditekan, kata dan susunannya berbeda.</p>
@@ -299,10 +300,10 @@
 
   <div id="lembar-cetak" class="lembar-cetak"></div>
 
-  <script src="js/kata.js?v=6" defer></script>
-  <script src="js/bentuk.js?v=6" defer></script>
-  <script src="js/generator.js?v=6" defer></script>
-  <script src="js/lembar.js?v=6" defer></script>
-  <script src="js/app.js?v=6" defer></script>
+  <script src="js/kata.js?v=7" defer></script>
+  <script src="js/bentuk.js?v=7" defer></script>
+  <script src="js/generator.js?v=7" defer></script>
+  <script src="js/lembar.js?v=7" defer></script>
+  <script src="js/app.js?v=7" defer></script>
 </body>
 </html>
