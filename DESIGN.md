@@ -45,7 +45,7 @@ Brief: teka-teki silang bergambar untuk anak, warna anak-anak, latar menarik, ny
 | Satu kata di contoh terketik sendiri sekali (R, U, S, A) lalu hijau, lalu tombol main memantul sekali | Menjelaskan aturan main tanpa teks, lalu menunjuk langkah berikutnya; hanya sekali, dan mati kalau gerak dikurangi. |
 | Tidak ada testimoni, logo, atau jumlah pemain | Belum ada datanya; yang ditulis hanya fakta isi permainan. |
 | Angka (jumlah kata, tema, lembar, huruf per tingkat) dihitung dari data | Kalau bank kata bertambah, teks halaman depan ikut benar tanpa diubah tangan. |
-| Tema: enam ubin sama besar | Keenam tema setara; contoh kata di tiap ubin menjawab "isinya apa saja". |
+| Tema: ubin sama besar, satu per tema | Semua tema setara; contoh kata di tiap ubin menjawab "isinya apa saja". |
 | Tingkat: tangga yang makin tinggi | Urutan Mudah, Sedang, Sulit terbaca dari bentuknya sebelum angka dibaca. |
 | Orang tua dan guru: daftar fakta dengan penanda magnet kecil | Pertanyaan orang tua (iklan, akun, data, cetak) dijawab dalam satu kartu kertas, tanpa ikon generik. |
 | Pemain yang kembali: tombol utama jadi "Lanjut Lembar N", plus "Pilih lembar lain" | Orang yang sudah percaya tidak perlu dijual lagi; satu ketukan langsung ke lembar berikutnya. |
@@ -79,4 +79,16 @@ Brief: teka-teki silang bergambar untuk anak, warna anak-anak, latar menarik, ny
 | Kata belum tepat: bunyi turun yang lembut, bukan dengung error | Memberi tahu tanpa menghukum, sama seperti goyangan kotak. |
 | Lembar selesai: jingle steel drum pendek; naik level: fanfare 5,6 detik | Naik level lebih jarang, jadi bunyinya lebih besar dan lebih panjang. |
 | Musik bisa dimatikan terpisah dari suara efek | Orang tua sering mau sunyi tanpa mematikan bunyi benar/salah yang membantu anak. |
+
+## Tema Bendera
+
+| Keputusan | Alasan (satu baris) |
+|---|---|
+| Gambar soal: bendera emoji, jawaban: nama negara dalam bahasa Indonesia | Sama dengan tema lain (emoji pilihan pemilik); nama Indonesia (Jepang, Belanda, Tiongkok) yang dipakai anak di sekolah. |
+| Petunjuk tulisan menyebut hal yang dikenal anak (Menara Eiffel, kanguru, piramida), bukan warna bendera | Warna bendera sudah terlihat di gambar; petunjuk kedua memberi jalan lain untuk menebak. |
+| 35 negara: tetangga ASEAN dulu, lalu negara yang sering muncul di buku dan berita anak | Anak Indonesia paling mudah mulai dari bendera tetangga. |
+| Negara yang namanya lebih dari 10 huruf tidak dimasukkan (Korea Selatan, Selandia Baru) | Batas panjang jawaban tingkat Sulit 10 huruf; menyingkat nama negara akan salah. |
+| Hanya di TTS acak, 40 lembar tetap tidak disusun ulang | Menyusun ulang mengganti isi lembar dan menghapus jawaban yang sedang dikerjakan anak. |
+| Di perangkat yang tidak bisa menampilkan bendera, tombol tema redup dengan penjelasan, bukan disembunyikan | Orang tua tahu temanya ada dan bisa membukanya dari HP; ikon cadangan bendera merah polos dipakai di tombol itu. |
+| Ubin tema mengalir 1, 2, atau 3 kolom, baris terakhir di tengah | Tujuh tema membuat satu ubin sendirian; di tengah terlihat sengaja, bukan lubang. |
 

@@ -1,6 +1,6 @@
 # TTS Anak
 
-Teka-teki silang bergambar untuk anak. Petunjuknya gambar (emoji bawaan HP dan gambar bentuk), jawabannya nama hewan, buah, anggota badan, barang, bentuk, dan kota. Dibuat untuk dimainkan di HP dan tablet, langsung di browser, tanpa instal apa-apa.
+Teka-teki silang bergambar untuk anak. Petunjuknya gambar (emoji bawaan HP dan gambar bentuk), jawabannya nama hewan, buah, anggota badan, barang, bentuk, kota, dan negara (dari benderanya). Dibuat untuk dimainkan di HP dan tablet, langsung di browser, tanpa instal apa-apa.
 
 ## Isi
 
@@ -9,7 +9,8 @@ Teka-teki silang bergambar untuk anak. Petunjuknya gambar (emoji bawaan HP dan g
   - Sedang, lembar 15 sampai 28: 7 kata, 3 sampai 8 huruf.
   - Sulit, lembar 29 sampai 40: 9 kata, 4 sampai 10 huruf.
 - **TTS acak** tanpa batas: di halaman tingkat, pilih tema lalu tekan "Susun TTS baru" (tingkatnya mengikuti halaman yang sedang dibuka). Setiap TTS acak punya alamat sendiri (`#/acak/<tema>/<tingkat>/<angka>`), jadi bisa dikirim ke orang lain dan isinya sama persis.
-- 195 kata di 6 tema: hewan 55, barang 60, kota 30, anggota badan 17, buah 16, bentuk 17.
+- 230 kata di 7 tema: hewan 55, barang 60, bendera 35, kota 30, anggota badan 17, bentuk 17, buah 16.
+- Tema Bendera: 35 negara, gambarnya bendera dan jawabannya nama negara dalam bahasa Indonesia (Indonesia, Jepang, Arab Saudi, dan lainnya). Tema ini hanya ada di TTS acak, baik dipilih sendiri maupun lewat "Campur"; 40 lembar tetap tidak diubah supaya jawaban yang tersimpan tidak hilang.
 - Bintang: tanpa bantuan dapat 3 bintang, paling banyak 2 bantuan dapat 2 bintang, lebih dari itu 1 bintang.
 - Level pemain: semua bintang dijumlah jadi poin level, dari lembar tetap maupun TTS acak. Yang dihitung bintang terbaik tiap lembar, jadi mengulang lembar yang sama tidak menambah poin, tapi memperbaiki bintangnya menambah. Setiap naik level ada perayaan: lencana baru dan namanya, nada, konfeti (tidak muncul kalau perangkat meminta gerak dikurangi), dan ucapan "Naik ke level N" kalau perangkat punya suara bahasa Indonesia.
   - 12 level bernama, dari Pemula (0 bintang) sampai Legenda TTS (150 bintang). Ambangnya 0, 3, 8, 15, 24, 35, 48, 63, 80, 100, 125, 150. Sesudah Level 12, tiap 30 bintang naik satu level lagi.
@@ -54,6 +55,12 @@ k('KANGGURU', '🦘', 'Melompat, anaknya di kantong perut'),
 k('BURUNGHANTU', '🦉', 'Matanya besar, bangun di malam hari', 'burung hantu'),
 ```
 
+Untuk tema Bendera pakai kode negara dua huruf (ISO 3166-1), emoji benderanya dibuat otomatis. Jawaban paling panjang 10 huruf:
+
+```js
+bendera('KUBA', 'CU', 'Negara pulau di Laut Karibia, ibu kotanya Havana'),
+```
+
 Urutannya: jawaban (huruf besar, tanpa spasi atau tanda hubung), gambar (emoji, atau `'svg:<nama>'` untuk bentuk dari `js/bentuk.js`), petunjuk singkat, lalu cara tulis yang benar kalau beda dari jawabannya (opsional).
 
 Kata baru langsung ikut di TTS acak. 40 lembar tetap tidak berubah sampai lembarnya disusun ulang.
@@ -79,6 +86,7 @@ Setiap kali `css/` atau `js/` diubah, naikkan angka `?v=` di `index.html` (misal
 ## Catatan
 
 - Gambar emoji ikut gaya HP masing-masing (Apple, Google, Samsung), jadi bentuknya bisa sedikit beda antar perangkat. 4 kata yang emojinya baru (kursi, jendela, cermin, ember) hanya dipakai di TTS acak, dan hanya kalau perangkat bisa menampilkannya.
+- Bendera emoji tampil di HP dan tablet (Android, iPhone, iPad) dan di Mac, tapi sebagian komputer Windows hanya menampilkan dua huruf (misalnya "ID"). Di perangkat seperti itu tombol tema Bendera redup dengan penjelasan, "Campur" tidak memakai bendera, dan alamat TTS bendera yang dikirim orang lain menampilkan pesan untuk membukanya dari HP atau tablet.
 - Favicon (kotak kuning berhuruf T) dan tulisan "TTS ANAK" di halaman depan masih sementara. Ganti kalau sudah ada logo.
 - Browser baru mengizinkan bunyi setelah layar disentuh sekali. Musik mulai di layar pilih tingkat setelah anak menekan tombol main; kalau browser masih menahannya, musik mulai pada sentuhan berikutnya. Total berkas suara sekitar 3 MB; musik hanya diunduh saat layarnya dibuka.
 - Huruf Fredoka dimuat dari Google Fonts. Kalau sedang offline, browser memakai huruf bawaan dan permainan tetap jalan.

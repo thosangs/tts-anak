@@ -42,7 +42,8 @@
     // aria-hidden: nama emoji ("red apple") akan membocorkan jawaban ke pembaca layar;
     // petunjuk tulisan dipakai sebagai label di tempat lain.
     if (g.indexOf('svg:') === 0) return '<span class="gbr gbr-svg" aria-hidden="true">' + (BENTUK[g.slice(4)] || '') + '</span>';
-    var dua = Array.from(g.replace(/️/g, '')).length > 1;
+    // Bendera (dua huruf regional) dihitung satu gambar; "dua" hanya untuk dua emoji berdampingan.
+    var dua = Array.from(g.replace(/️/g, '').replace(/[\u{1F1E6}-\u{1F1FF}]{2}/gu, 'B')).length > 1;
     return '<span class="gbr gbr-emoji' + (dua ? ' dua' : '') + '" aria-hidden="true">' + g + '</span>';
   }
   function labelKata(w) { return w.l || w.j.toLowerCase(); }
@@ -70,6 +71,15 @@
     } catch (err) { hasil = false; }
     dukungan[e] = hasil;
     return hasil;
+  }
+
+  // Tema yang semua gambarnya belum tentu tampil (Bendera) hanya bisa dimainkan kalau perangkat mendukung.
+  function temaBisa(id) {
+    if (id === 'campur') return true;
+    return (KATA.BANK[id] || []).some(function (w) { return !w.baru || emojiDidukung(w.g); });
+  }
+  function gambarTema(t) {
+    return t.cadangan && !emojiDidukung(t.gambar) ? t.cadangan : t.gambar;
   }
 
   /* ---------------- Simpanan di perangkat ---------------- */
@@ -333,9 +343,10 @@
     KATA.KATEGORI.forEach(function (k) {
       var kata = KATA.BANK[k.id] || [];
       semua += kata.length;
-      var contoh = kata.filter(function (w) { return !w.baru; }).slice(0, 3).map(labelKata);
+      var biasa = kata.filter(function (w) { return !w.baru; });
+      var contoh = (biasa.length ? biasa : kata).slice(0, 3).map(labelKata);
       var li = el('li', 'tema-ubin');
-      li.innerHTML = '<span class="tema-gambar">' + gambarHTML(k.gambar) + '</span>' +
+      li.innerHTML = '<span class="tema-gambar">' + gambarHTML(gambarTema(k)) + '</span>' +
         '<span class="tema-teks"><span class="tema-nama"></span><span class="tema-jumlah"></span><span class="tema-contoh"></span></span>';
       li.querySelector('.tema-nama').textContent = k.nama;
       li.querySelector('.tema-jumlah').textContent = kata.length + ' kata';
@@ -481,8 +492,17 @@
       var inp = el('input');
       inp.type = 'radio'; inp.name = 'tema'; inp.value = t.id; inp.checked = i === 0;
       var span = el('span');
-      span.innerHTML = gambarHTML(t.gambar) + '<span></span>' + IKON.centang;
+      span.innerHTML = gambarHTML(gambarTema(t)) + '<span></span>' + IKON.centang;
       span.children[1].textContent = t.namaPendek || t.nama;
+      if (!temaBisa(t.id)) {
+        // Tetap terlihat supaya orang tua tahu temanya ada, tapi tidak bisa dipilih di perangkat ini.
+        inp.disabled = true;
+        lab.classList.add('mati');
+        var cat = $('tema-catatan');
+        cat.hidden = false;
+        cat.textContent = (cat.textContent ? cat.textContent + ' ' : '') +
+          'Gambar ' + (t.namaPendek || t.nama).toLowerCase() + ' belum bisa tampil di perangkat ini. Coba buka dari HP atau tablet.';
+      }
       lab.appendChild(inp); lab.appendChild(span);
       wadahTema.appendChild(lab);
     });
@@ -669,6 +689,14 @@
       return;
     }
     $('btn-kembali').href = '#/tingkat/' + level;
+    if (!temaBisa(tema)) {
+      $('judul-lembar').textContent = 'TTS acak';
+      $('sub-lembar').textContent = NAMA_TEMA[tema] + ' · ' + LEVEL[level].nama;
+      tampilGalat('Gambar ' + NAMA_TEMA[tema].toLowerCase() + ' belum bisa tampil di sini',
+        'Perangkat ini belum bisa menampilkan gambar untuk tema ini. Coba buka alamat yang sama dari HP atau tablet, atau pilih tema lain.',
+        [{ teks: 'Pilih tema lain', href: '#/tingkat/' + level, utama: true }]);
+      return;
+    }
     var tts = GEN.buat(KATA.BANK, tema, level, benih, {
       bolehBaru: true,
       boleh: function (w) { return !w.baru || emojiDidukung(w.g); }

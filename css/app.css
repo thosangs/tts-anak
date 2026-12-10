@@ -195,7 +195,12 @@ body.di-depan .awan-3 { top: 520px; }
   padding: 22px 16px; background: var(--kertas);
   border: var(--garis) solid var(--tinta); border-radius: var(--r-kartu); box-shadow: 0 6px 0 var(--tinta);
 }
-.tema-daftar { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+/* Ubin tema mengalir 1, 2, atau 3 kolom; baris terakhir yang tidak penuh berada di tengah,
+   supaya jumlah tema ganjil (7) tidak meninggalkan lubang di kanan. */
+.tema-daftar { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; container-type: inline-size; }
+.tema-daftar > .tema-ubin { flex: 0 0 100%; min-width: 0; }
+@container (min-width: 572px) { .tema-daftar > .tema-ubin { flex-basis: calc((100% - 12px) / 2); } }
+@container (min-width: 864px) { .tema-daftar > .tema-ubin { flex-basis: calc((100% - 24px) / 3); } }
 .tema-ubin { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--putih); border: 2.5px solid var(--tinta); border-radius: 16px; }
 .tema-gambar {
   width: 62px; height: 62px; flex: none; display: flex; align-items: center; justify-content: center;
@@ -354,6 +359,9 @@ body.di-depan .awan-3 { top: 520px; }
 .cip .cip-tanda { display: none; width: 18px; height: 18px; }
 .cip input:checked + span { background: var(--kuning); border-width: 3px; font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--tinta); }
 .cip input:checked + span .cip-tanda { display: block; }
+.cip.mati > span { border-style: dashed; color: var(--tinta-2); background: var(--kertas); cursor: not-allowed; }
+.cip.mati .gbr { opacity: .55; }
+.tema-catatan { margin-top: 8px; color: var(--tinta-2); }
 .cip input:focus-visible + span { outline: 3px solid var(--biru-tua); outline-offset: 3px; }
 .pabrik > .tombol { margin-top: 20px; width: 100%; }
 

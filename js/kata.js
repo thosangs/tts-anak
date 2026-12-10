@@ -4,7 +4,8 @@
  *               g = gambar (emoji, atau "svg:<nama>" untuk gambar bentuk),
  *               p = petunjuk tulisan singkat,
  *               l = cara tulis yang benar (opsional, mis. "kura-kura"),
- *               baru = emoji versi baru (Unicode 13+), hanya dipakai kalau HP mendukung.
+ *               baru = emoji yang belum tentu tampil di semua perangkat (emoji Unicode 13+
+ *                      dan bendera negara), hanya dipakai kalau HP mendukung.
  * Menambah kata: cukup tambah baris baru di kategori yang sesuai.
  */
 (function (root) {
@@ -17,13 +18,21 @@
     return o;
   }
 
+  // Bendera negara dari kode negara dua huruf (ID, JP, ...). Bendera emoji tidak tampil di
+  // sebagian komputer Windows, jadi ditandai "baru" dan hanya dipakai kalau perangkat mendukung.
+  function bendera(j, kode, p, l) {
+    var g = String.fromCodePoint(0x1F1E6 + kode.charCodeAt(0) - 65, 0x1F1E6 + kode.charCodeAt(1) - 65);
+    return k(j, g, p, l, true);
+  }
+
   var KATEGORI = [
     { id: 'hewan', nama: 'Hewan', gambar: '🐘' },
     { id: 'buah', nama: 'Buah', gambar: '🍉' },
     { id: 'badan', nama: 'Anggota badan', namaPendek: 'Badan', gambar: '👂' },
     { id: 'barang', nama: 'Barang', gambar: '🎒' },
     { id: 'bentuk', nama: 'Bentuk', gambar: 'svg:bintang' },
-    { id: 'kota', nama: 'Kota', gambar: '🗼' }
+    { id: 'kota', nama: 'Kota', gambar: '🗼' },
+    { id: 'bendera', nama: 'Bendera', gambar: '🇮🇩', cadangan: '🚩' }
   ];
 
   var BANK = {
@@ -175,6 +184,44 @@
       k('NEWYORK', '🗽', 'Kota di Amerika, ada Patung Liberty', 'New York'),
       k('BEIJING', '🏮', 'Ibu kota Tiongkok, dekat Tembok Besar'),
       k('AMSTERDAM', '🌷', 'Kota bunga tulip dan sepeda di Belanda')
+    ],
+
+    bendera: [
+      bendera('INDONESIA', 'ID', 'Merah putih, bendera negara kita'),
+      bendera('MALAYSIA', 'MY', 'Tetangga kita, ada Menara Kembar Petronas'),
+      bendera('SINGAPURA', 'SG', 'Tetangga kecil kita, ada patung Merlion'),
+      bendera('BRUNEI', 'BN', 'Tetangga kita di Pulau Kalimantan'),
+      bendera('TIMORLESTE', 'TL', 'Tetangga kita di Pulau Timor', 'Timor Leste'),
+      bendera('FILIPINA', 'PH', 'Tetangga di utara, ibu kotanya Manila'),
+      bendera('THAILAND', 'TH', 'Dijuluki Negeri Gajah Putih'),
+      bendera('VIETNAM', 'VN', 'Ibu kotanya Hanoi'),
+      bendera('KAMBOJA', 'KH', 'Ada Candi Angkor Wat di benderanya'),
+      bendera('MYANMAR', 'MM', 'Tetangga Thailand, dulu bernama Burma'),
+      bendera('JEPANG', 'JP', 'Negara Gunung Fuji dan sushi'),
+      bendera('TIONGKOK', 'CN', 'Negara Tembok Besar dan panda'),
+      bendera('INDIA', 'IN', 'Negara Taj Mahal'),
+      bendera('NEPAL', 'NP', 'Satu-satunya bendera negara yang tidak persegi'),
+      bendera('ARABSAUDI', 'SA', 'Negara Kota Mekah dan Madinah', 'Arab Saudi'),
+      bendera('TURKI', 'TR', 'Kota Istanbul ada di negara ini'),
+      bendera('MESIR', 'EG', 'Negara piramida dan Sungai Nil'),
+      bendera('MAROKO', 'MA', 'Di Afrika Utara, ada bintang hijau di benderanya'),
+      bendera('KENYA', 'KE', 'Negara safari di Afrika Timur'),
+      bendera('BELANDA', 'NL', 'Negara kincir angin dan bunga tulip'),
+      bendera('PRANCIS', 'FR', 'Negara Menara Eiffel'),
+      bendera('JERMAN', 'DE', 'Ibu kotanya Berlin'),
+      bendera('ITALIA', 'IT', 'Negara pizza dan Menara Pisa'),
+      bendera('SPANYOL', 'ES', 'Negara tarian flamenco'),
+      bendera('PORTUGAL', 'PT', 'Tetangga Spanyol, ibu kotanya Lisbon'),
+      bendera('SWISS', 'CH', 'Negara cokelat dan Pegunungan Alpen'),
+      bendera('YUNANI', 'GR', 'Asal mula Olimpiade'),
+      bendera('RUSIA', 'RU', 'Negara terluas di dunia'),
+      bendera('AMERIKA', 'US', 'Negara Patung Liberty, nama lengkapnya Amerika Serikat'),
+      bendera('KANADA', 'CA', 'Benderanya bergambar daun maple'),
+      bendera('MEKSIKO', 'MX', 'Negara topi sombrero dan taco'),
+      bendera('BRASIL', 'BR', 'Negara hutan Amazon dan sepak bola'),
+      bendera('ARGENTINA', 'AR', 'Negara tarian tango'),
+      bendera('CHILI', 'CL', 'Negara panjang dan sempit di Amerika Selatan'),
+      bendera('AUSTRALIA', 'AU', 'Negara kanguru dan koala')
     ],
 
     barang: [
